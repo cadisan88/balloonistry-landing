@@ -4,37 +4,44 @@
  * arrows, thumbnails and a desktop hover magnifier. Behaviour: src/scripts/product-media.ts.
  * Every photo and video opens the lightbox (mount a Lightbox on the page).
  */
-import type { ImageMetadata } from 'astro';
-import { Picture, getImage } from 'astro:assets';
+import type { MediaRef } from '../lib/content';
+import { getImageMedia, getVideoMedia } from '../lib/content';
+import { imageUrl, videoUrl } from '../lib/media-keys';
 import Icon from './Icon.astro';
+import MediaPicture from './MediaPicture.astro';
 
 interface Props {
   productId: string;
   /** Describes the product. Photo 2 and later add "photo N". */
   alt: string;
-  images: ImageMetadata[];
-  videos?: { src: string; poster?: ImageMetadata | undefined }[];
+  /** References to photos of the media collection. */
+  images: MediaRef[];
+  videos?: { media: MediaRef; poster?: MediaRef | undefined }[];
 }
 
 const { productId, alt, images, videos = [] } = Astro.props;
 
 // The lightbox shows a larger image than the stage
 const photos = await Promise.all(
-  images.map(async (image, index) => ({
-    image,
-    alt: index === 0 ? alt : `${alt}, photo ${index + 1}`,
-    full: (await getImage({ src: image, width: 1600, format: 'webp' })).src,
-  })),
+  images.map(async (ref, index) => {
+    const image = await getImageMedia(ref);
+    return {
+      image,
+      alt: index === 0 ? alt : `${alt}, photo ${index + 1}`,
+      full: imageUrl(image.data, 1600),
+    };
+  }),
 );
 const clips = await Promise.all(
-  videos.map(async (video, index) => ({
-    src: video.src,
-    poster: video.poster,
-    posterUrl: video.poster
-      ? (await getImage({ src: video.poster, width: 1200, format: 'webp' })).src
-      : undefined,
-    alt: `${alt}, video ${index + 1}`,
-  })),
+  videos.map(async (video, index) => {
+    const poster = video.poster ? await getImageMedia(video.poster) : undefined;
+    return {
+      src: videoUrl((await getVideoMedia(video.media)).data),
+      poster,
+      posterUrl: poster ? imageUrl(poster.data, 1200) : undefined,
+      alt: `${alt}, video ${index + 1}`,
+    };
+  }),
 );
 const total = photos.length + clips.length;
 
@@ -76,14 +83,12 @@ const opener = (index: number, kind: 'image' | 'video') => ({
             data-media-zoom
             {...opener(index, 'image')}
           >
-            <Picture
-              src={photo.image}
+            <MediaPicture
+              media={photo.image}
               alt=""
-              formats={['avif', 'webp']}
-              widths={[480, 800, 1200]}
               sizes="(min-width: 1180px) 560px, (min-width: 860px) 48vw, 100vw"
-              width={1200}
-              height={1200}
+              maxWidth={1200}
+              cropSquare
               /* The first photo is the main image of the page: load it first. */
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchpriority={index === 0 ? 'high' : undefined}
@@ -147,14 +152,12 @@ const opener = (index: number, kind: 'image' | 'video') => ({
             aria-current={index === 0 ? 'true' : undefined}
             data-media-thumb
           >
-            <Picture
-              src={photo.image}
+            <MediaPicture
+              media={photo.image}
               alt=""
-              formats={['avif', 'webp']}
-              widths={[96, 192]}
               sizes="96px"
-              width={192}
-              height={192}
+              maxWidth={320}
+              cropSquare
               loading="lazy"
             />
           </button>
@@ -169,14 +172,12 @@ const opener = (index: number, kind: 'image' | 'video') => ({
             data-media-thumb
           >
             {clip.poster && (
-              <Picture
-                src={clip.poster}
+              <MediaPicture
+                media={clip.poster}
                 alt=""
-                formats={['avif', 'webp']}
-                widths={[96, 192]}
                 sizes="96px"
-                width={192}
-                height={192}
+                maxWidth={320}
+                cropSquare
                 loading="lazy"
               />
             )}

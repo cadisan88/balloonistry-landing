@@ -3,7 +3,7 @@ name: Lollipop Gift
 price: 70
 categories: [gift-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 60
 popularity: 40
 added: 2026-10-01

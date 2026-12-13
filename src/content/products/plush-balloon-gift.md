@@ -3,7 +3,7 @@ name: Plush Balloon Gift
 price: 110
 categories: [gift-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 featured: true
 order: 10
 popularity: 70

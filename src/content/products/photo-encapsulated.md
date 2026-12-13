@@ -3,7 +3,7 @@ name: Photo Encapsulated
 price: 80
 categories: [encapsulated]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 30
 popularity: 40
 added: 2026-10-01

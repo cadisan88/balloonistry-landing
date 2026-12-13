@@ -68,33 +68,40 @@ You work on GitHub, in your web browser. You do not need to install anything.
 - File type: `.jpg`, `.png` or `.webp`.
 - File name: small letters and dashes, like `hot-air-balloon-1.jpg`.
 
-You do not need to make photos smaller. The website does it.
+You do not need to make photos smaller. The upload command does it.
 
 ### Upload a photo
 
-1. Go to `src`, then `assets`, then `products`.
-2. Click **Add file**, then **Upload files**.
-3. Drag your photo in.
-4. Click **Commit changes**.
+Photos are stored in Cloudflare R2, not in the repository. You need Node.js 26 installed, and you must be logged in once with `npx wrangler login`.
 
-For a category photo, use the folder `src/assets/categories` the same way.
+1. Open a terminal in the project folder.
+2. Run this, with your own file and a new id:
+
+```
+npm run media -- add C:\photos\hot-air-balloon-1.jpg products/hot-air-balloon-1
+```
+
+3. Wait until it prints "Done". It made all the sizes, uploaded them, and added the id to `src/content/media.json`.
+4. Commit `src/content/media.json` together with the product file.
+
+The id is lowercase letters, digits, dashes and one or more slashes, like `products/hot-air-balloon-1`. To replace a photo that has an id already, add `--force`. For a video (`.mp4` or `.webm`) use the same command.
 
 ### Use the photo
 
-In the product file, write the photo like this:
+In the product file, write the id like this:
 
 ```
 images:
-  - ../../assets/products/hot-air-balloon-1.jpg
+  - products/hot-air-balloon-1
 ```
 
-Write `../../assets/products/` and then the exact file name. If the name is wrong, the build stops with an error that says it could not find the image.
+If the id is not in `src/content/media.json`, the build stops with "Unknown media id".
 
 ---
 
 ## 4. Add a product
 
-1. Upload the photo (see section 3).
+1. Upload the photo with `npm run media` (see section 3).
 2. Go to `src/content/products`.
 3. Click **Add file**, then **Create new file**.
 4. Name it, for example `pink-heart-bouquet.md`.
@@ -107,8 +114,8 @@ price: 65
 categories: [balloon-bouquets, valentines-collection]
 tags: [new]
 images:
-  - ../../assets/products/pink-heart-bouquet-1.jpg
-  - ../../assets/products/pink-heart-bouquet-2.jpg
+  - products/pink-heart-bouquet-1
+  - products/pink-heart-bouquet-2
 featured: false
 order: 100
 ---
@@ -144,7 +151,7 @@ Open the file in `src/content/products` and click the pencil.
 
 - **New price:** change the number after `price:`.
 - **New description:** change the text under the second `---`.
-- **More photos:** upload them, then add more `- ../../assets/products/...` lines under `images:`.
+- **More photos:** upload them with `npm run media`, then add more `- products/...` lines under `images:`.
 - **Show on the home page:** `featured: true`.
 - **Hide for now** (for example, sold out or seasonal): add the line `available: false`. To show it again, change it to `true` or delete the line.
 
@@ -163,13 +170,13 @@ Category files are in `src/content/categories`. They end in `.json` and look lik
 }
 ```
 
-| Line          | What it does                                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| `name`        | The category name on the website.                                                               |
-| `description` | A short text under the name.                                                                    |
-| `image`       | Optional photo for the category tile, like `"image": "../../assets/categories/valentines.jpg"`. |
-| `order`       | Small numbers come first.                                                                       |
-| `visible`     | `false` hides the category everywhere (good for seasonal categories).                           |
+| Line          | What it does                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| `name`        | The category name on the website.                                                          |
+| `description` | A short text under the name.                                                               |
+| `image`       | Optional photo for the category tile: a media id, like `"image": "categories/valentines"`. |
+| `order`       | Small numbers come first.                                                                  |
+| `visible`     | `false` hides the category everywhere (good for seasonal categories).                      |
 
 ### Add a category
 
@@ -249,14 +256,14 @@ Ask the developer to change these. They are not in the content folders:
 
 ## 10. Common mistakes
 
-| Error or problem                                     | Fix                                                                                                       |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| "Unknown category"                                   | Use the category **file name** (`gift-balloons`), not the title.                                          |
-| "Could not find requested image"                     | Check the photo name and the path `../../assets/products/`. Names must match exactly, with small letters. |
-| "data does not match collection schema" and `price`  | The price must be a number above 0, without `$`.                                                          |
-| The build fails right after you edited the top block | Check that both `---` lines are there and that you used spaces, not tabs.                                 |
-| A JSON file fails                                    | Look for a missing comma, a missing quote, or an extra comma after the last line.                         |
-| The product does not show in the shop                | Check `available` is not `false`, and that at least one of its categories has `"visible": true`.          |
-| You do not see your change                           | Wait 2 minutes, then reload the page. Check for a green ✓ on GitHub.                                      |
+| Error or problem                                     | Fix                                                                                                   |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| "Unknown category"                                   | Use the category **file name** (`gift-balloons`), not the title.                                      |
+| "Unknown media id"                                   | Upload the photo with `npm run media -- add`, then use the same id. Ids use small letters and dashes. |
+| "data does not match collection schema" and `price`  | The price must be a number above 0, without `$`.                                                      |
+| The build fails right after you edited the top block | Check that both `---` lines are there and that you used spaces, not tabs.                             |
+| A JSON file fails                                    | Look for a missing comma, a missing quote, or an extra comma after the last line.                     |
+| The product does not show in the shop                | Check `available` is not `false`, and that at least one of its categories has `"visible": true`.      |
+| You do not see your change                           | Wait 2 minutes, then reload the page. Check for a green ✓ on GitHub.                                  |
 
 If you are stuck, send the developer a link to the change on GitHub and a screenshot of the error.

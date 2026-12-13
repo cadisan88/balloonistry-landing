@@ -3,7 +3,7 @@
  * Event photos in arch frames, each with a coloured paper arch tucked behind it.
  * On wider screens the middle arch sits higher, so the row feels hand placed.
  */
-import { Picture } from 'astro:assets';
+import MediaPicture from './MediaPicture.astro';
 import type { GalleryPhoto } from '../lib/content';
 
 interface Props {
@@ -24,11 +24,10 @@ const hasMore = Boolean(moreHref) && photos.length < source.length;
   {photos.map((photo) => (
     <li class="event-gallery__item">
       <div class="event-gallery__media zoom-out">
-        <Picture
-          src={photo.image}
+        <MediaPicture
+          media={photo.image}
           alt={photo.alt}
-          formats={['avif', 'webp']}
-          widths={[400, 600, 900]}
+          maxWidth={960}
           sizes="(min-width: 1180px) 360px, (min-width: 600px) 30vw, 86vw"
           loading="lazy"
         />

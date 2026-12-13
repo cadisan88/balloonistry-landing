@@ -4,7 +4,7 @@ price: 35
 categories: [balloon-bouquets]
 tags: [best-seller]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 featured: true
 order: 150
 popularity: 90

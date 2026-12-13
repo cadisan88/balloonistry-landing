@@ -4,7 +4,7 @@ price: 50
 categories: [gift-balloons]
 tags: [new]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 featured: true
 order: 100
 popularity: 70

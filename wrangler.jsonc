@@ -21,6 +21,8 @@
       "destination_address": "balloonistry@outlook.com",
     },
   ],
+  // Image and video assets. Private bucket (no r2.dev, no custom domain), reachable only through this binding.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "balloonistry-web" }],
   "vars": {
     "MAIL_FROM": "website@balloonistry.ca",
     // Origins allowed to POST to /api/contact (comma separated).

@@ -3,7 +3,7 @@ name: Broken test product
 price: 50
 categories: [gift-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 options:
   - name: Flowers
     type: single

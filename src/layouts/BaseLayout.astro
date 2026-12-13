@@ -14,6 +14,13 @@ import { localBusinessJsonLd, serializeJsonLd } from '../lib/seo';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
+/** A share image that is ready: its path or URL, and its size in pixels. */
+export interface ShareImage {
+  url: string;
+  width: number;
+  height: number;
+}
+
 interface Props {
   /** Page title without the site name. Leave empty on the home page. */
   title?: string;
@@ -21,7 +28,7 @@ interface Props {
   description?: string;
   pageType: PageType;
   /** Share image (Open Graph). Default: the brand image. */
-  image?: ImageMetadata;
+  image?: ImageMetadata | ShareImage;
   imageAlt?: string;
   /** Open Graph type. */
   ogType?: 'website' | 'product';
@@ -63,10 +70,18 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${HOME_TIT
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Share image: a JPEG at a fixed size, with a full URL as social sites need
-const share = image
-  ? await getImage({ src: image, width: 1200, height: 1200, format: 'jpg', fit: 'cover' })
-  : await getImage({ src: defaultShareImage, width: 1200, height: 630, format: 'jpg' });
-const shareUrl = new URL(share.src, Astro.site).href;
+const share: ShareImage = await (async () => {
+  if (image && 'url' in image) return image;
+  const made = image
+    ? await getImage({ src: image, width: 1200, height: 1200, format: 'jpg', fit: 'cover' })
+    : await getImage({ src: defaultShareImage, width: 1200, height: 630, format: 'jpg' });
+  return {
+    url: made.src,
+    width: Number(made.attributes.width),
+    height: Number(made.attributes.height),
+  };
+})();
+const shareUrl = new URL(share.url, Astro.site).href;
 const shareAlt = imageAlt ?? `${site.name}: ${site.tagline}`;
 const structuredData = business ? [localBusinessJsonLd(shareUrl), ...jsonLd] : jsonLd;
 ---
@@ -92,8 +107,8 @@ const structuredData = business ? [localBusinessJsonLd(shareUrl), ...jsonLd] : j
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={shareUrl} />
-    <meta property="og:image:width" content={String(share.attributes.width)} />
-    <meta property="og:image:height" content={String(share.attributes.height)} />
+    <meta property="og:image:width" content={String(share.width)} />
+    <meta property="og:image:height" content={String(share.height)} />
     <meta property="og:image:alt" content={shareAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     {structuredData.map((data) => (

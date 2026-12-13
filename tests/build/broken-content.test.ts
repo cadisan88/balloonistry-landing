@@ -36,6 +36,12 @@ describe('broken product files fail the build', { timeout: 120_000 }, () => {
     expect(output).toContain('Unknown category');
   });
 
+  it('fails on an unknown media id', () => {
+    const { status, output } = syncWith('unknown-media.md');
+    expect(status).not.toBe(0);
+    expect(output).toContain('Unknown media id');
+  });
+
   it('fails on a negative price', () => {
     const { status, output } = syncWith('bad-price.md');
     expect(status).not.toBe(0);

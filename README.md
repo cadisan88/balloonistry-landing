@@ -49,16 +49,17 @@ Never commit real secrets. In production, secrets go in with `wrangler secret pu
 
 ## Commands
 
-| Command           | What it does                                                    |
-| ----------------- | --------------------------------------------------------------- |
-| `npm run dev`     | Dev server at http://localhost:4321 with hot reload             |
-| `npm run preview` | Builds, then runs the real Worker at http://localhost:8787      |
-| `npm run check`   | `wrangler types` and `astro check`                              |
-| `npm run lint`    | ESLint and Prettier check                                       |
-| `npm run format`  | Prettier write                                                  |
-| `npm run test`    | Vitest (about 15 s: includes the broken-content build test)     |
-| `npm run build`   | Production build into `dist/`                                   |
-| `npm run deploy`  | Build and `wrangler deploy` (normally Workers Builds does this) |
+| Command           | What it does                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`     | Dev server at http://localhost:4321 with hot reload                                |
+| `npm run preview` | Builds, then runs the real Worker at http://localhost:8787                         |
+| `npm run check`   | `wrangler types` and `astro check`                                                 |
+| `npm run lint`    | ESLint and Prettier check                                                          |
+| `npm run format`  | Prettier write                                                                     |
+| `npm run test`    | Vitest (about 15 s: includes the broken-content build test)                        |
+| `npm run build`   | Production build into `dist/`                                                      |
+| `npm run deploy`  | Build and `wrangler deploy` (normally Workers Builds does this)                    |
+| `npm run media`   | `npm run media -- add <file> <id>`: upload a photo or video to R2 and `media.json` |
 
 Run `npm run check && npm run lint && npm run test && npm run build` before each commit.
 
@@ -80,10 +81,10 @@ Open the "Network" URL on a phone on the same Wi-Fi to try the WhatsApp, SMS and
 
 ```
 src/
-  assets/        images processed by Astro (products, categories, events, brand, icons)
+  assets/        images processed by Astro (icons, logo, default share image)
   components/    one component per file, PascalCase
   config/        site.ts (business info, channels, nav) and events.ts (services, gallery)
-  content/       products, categories, faq, pages, policies, testimonials
+  content/       products, categories, faq, pages, policies, testimonials, media.json (R2 manifest)
   layouts/       BaseLayout.astro (head, SEO, header, footer, channel sheet)
   lib/           pure TypeScript: catalog rules, price, channels, SEO, analytics,
                  contact/ (rules, Zod validation, email, Telegram, Turnstile, handler)

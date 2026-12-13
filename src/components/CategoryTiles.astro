@@ -1,6 +1,6 @@
 ---
-import { Picture } from 'astro:assets';
-import type { Category } from '../lib/content';
+import MediaPicture from './MediaPicture.astro';
+import { getImageMedia, type Category } from '../lib/content';
 
 interface Props {
   categories: Category[];
@@ -9,10 +9,16 @@ interface Props {
 }
 
 const { categories, location } = Astro.props;
+const tiles = await Promise.all(
+  categories.map(async (category) => ({
+    category,
+    image: category.data.image ? await getImageMedia(category.data.image) : undefined,
+  })),
+);
 ---
 
 <ul class="category-tiles">
-  {categories.map((category) => (
+  {tiles.map(({ category, image }) => (
     <li>
       <a
         class="category-tile"
@@ -21,13 +27,12 @@ const { categories, location } = Astro.props;
         data-category={category.id}
         data-location={location}
       >
-        {category.data.image ? (
+        {image ? (
           <span class="category-tile__media hover-zoom">
-            <Picture
-              src={category.data.image}
+            <MediaPicture
+              media={image}
               alt=""
-              formats={['avif', 'webp']}
-              widths={[240, 400, 600]}
+              maxWidth={720}
               sizes="(min-width: 860px) 22vw, 45vw"
               loading="lazy"
             />

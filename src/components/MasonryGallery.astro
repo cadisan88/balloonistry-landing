@@ -4,8 +4,9 @@
  * desktop). Each photo opens the lightbox: mount one <Lightbox /> on the page.
  * Heights vary with the photos' `ratio` (see GalleryPhoto in src/lib/content.ts).
  */
-import { Picture, getImage } from 'astro:assets';
+import MediaPicture from './MediaPicture.astro';
 import type { GalleryPhoto } from '../lib/content';
+import { imageUrl } from '../lib/media-keys';
 
 interface Props {
   photos: GalleryPhoto[];
@@ -17,26 +18,19 @@ interface Props {
 
 const { photos, group, label } = Astro.props;
 
-const WIDTH = 500;
 // The first row (3 photos on desktop) loads at once, the rest when scrolled near
 const FIRST_ROW = 3;
 
-const items = await Promise.all(
-  photos.map(async (photo, index) => {
-    const height = Math.round(WIDTH / (photo.ratio ?? photo.image.width / photo.image.height));
-    return {
-      photo,
-      height,
-      full: (await getImage({ src: photo.image, width: 1600, format: 'webp' })).src,
-      eager: index < FIRST_ROW,
-      index,
-    };
-  }),
-);
+const items = photos.map((photo, index) => ({
+  photo,
+  full: imageUrl(photo.image.data, 1600),
+  eager: index < FIRST_ROW,
+  index,
+}));
 ---
 
 <ul class="masonry" aria-label={label}>
-  {items.map(({ photo, height, full, eager, index }) => (
+  {items.map(({ photo, full, eager, index }) => (
     <li class="masonry__item">
       <button
         class="masonry__open"
@@ -47,13 +41,11 @@ const items = await Promise.all(
         data-full={full}
         data-alt={photo.alt}
       >
-        <Picture
-          src={photo.image}
+        <MediaPicture
+          media={photo.image}
           alt={photo.alt}
-          formats={['avif', 'webp']}
-          width={WIDTH}
-          height={height}
-          widths={[320, WIDTH]}
+          ratio={photo.ratio}
+          maxWidth={480}
           sizes="(min-width: 1180px) 360px, (min-width: 860px) 30vw, (min-width: 600px) 45vw, 92vw"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"

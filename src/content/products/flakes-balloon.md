@@ -3,7 +3,7 @@ name: Flakes Balloon
 price: 40
 categories: [artistic-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 110
 popularity: 40
 added: 2026-10-01
