@@ -2,24 +2,64 @@
 
 This guide shows you how to change the website yourself. You can add or change products, categories, photos and questions.
 
-You work on GitHub, in your web browser. You do not need to install anything.
+You work on your own computer, in a copy of the project, with a code editor and a terminal. Photos and videos are uploaded with a command, so the browser alone is not enough.
 
 ---
 
 ## 1. How it works
 
-1. You change a file on GitHub.
-2. You click **Commit changes**.
-3. Cloudflare builds the new website. This takes about 1 to 2 minutes.
-4. The new website goes online.
+1. You change files in your copy of the project.
+2. You check the change on your computer (`npm run dev`).
+3. You commit and push to GitHub.
+4. Cloudflare builds the new website. This takes about 1 to 2 minutes.
+5. The new website goes online.
 
-**If there is a mistake in your file, nothing breaks.** The build stops, and the old website stays online. On GitHub you see a red **✗** next to your change. Click it to read the error, fix the file, and commit again. A green **✓** means your change is online.
+**If there is a mistake in your file, nothing breaks.** The build stops, and the old website stays online. On GitHub you see a red **✗** next to your commit. Click it to read the error, fix the file, and push again. A green **✓** means your change is online.
 
-### Open the files
+### Set up once
 
-1. Go to the project on GitHub.
-2. Click the folder `src`, then `content`.
-3. You see these folders:
+You need Git, Node.js 26 (the project uses [fnm](https://github.com/Schniz/fnm)) and a code editor.
+
+```
+git clone <project URL from GitHub>
+cd balloonistry
+fnm use
+npm install
+npx wrangler login
+```
+
+`npx wrangler login` opens the browser to sign in to Cloudflare. You need it to upload photos (section 3).
+
+### Every time
+
+```
+git pull
+npm run dev
+```
+
+`npm run dev` shows the website at `http://localhost:4321`. It reloads when you save a file.
+
+Photos come from Cloudflare R2. On a new computer the local copy of R2 is empty, so photos that were uploaded from another computer do not show in `npm run dev`. The live website is not affected. See [MEDIA.md](MEDIA.md) for how to fill the local copy.
+
+### Before you push
+
+Run the same checks as the build. If one fails, fix it before you push:
+
+```
+npm run check && npm run lint && npm run test && npm run build
+```
+
+Then commit and push:
+
+```
+git add -A
+git commit -m "Add Pink Heart Bouquet"
+git push
+```
+
+### Where the files are
+
+Content files are in `src/content`. You see these folders:
 
 | Folder       | What is inside             |
 | ------------ | -------------------------- |
@@ -29,20 +69,7 @@ You work on GitHub, in your web browser. You do not need to install anything.
 | `pages`      | The About page             |
 | `policies`   | The policy pages           |
 
-### Change a file
-
-1. Click the file.
-2. Click the **pencil** icon (Edit).
-3. Make your change.
-4. Click **Commit changes**, then **Commit changes** again.
-
-### Make a new file
-
-1. Open the folder.
-2. Click **Add file**, then **Create new file**.
-3. Type the file name.
-4. Write the text.
-5. Click **Commit changes**.
+Next to them are the files for the galleries (`events-gallery.json`, `corporate-gallery.json`), reviews (`testimonials.json`) and the photo list (`media.json`, written by `npm run media`).
 
 ---
 
@@ -72,7 +99,7 @@ You do not need to make photos smaller. The upload command does it.
 
 ### Upload a photo
 
-Photos are stored in Cloudflare R2, not in the repository. You need Node.js 26 installed, and you must be logged in once with `npx wrangler login`.
+Photos are stored in Cloudflare R2, not in the repository. You need the setup from section 1, including `npx wrangler login`.
 
 1. Open a terminal in the project folder.
 2. Run this, with your own file and a new id:
@@ -85,6 +112,8 @@ npm run media -- add C:\photos\hot-air-balloon-1.jpg products/hot-air-balloon-1
 4. Commit `src/content/media.json` together with the product file.
 
 The id is lowercase letters, digits, dashes and one or more slashes, like `products/hot-air-balloon-1`. To replace a photo that has an id already, add `--force`. For a video (`.mp4` or `.webm`) use the same command.
+
+All options, examples and error messages are in [MEDIA.md](MEDIA.md).
 
 ### Use the photo
 
@@ -101,11 +130,9 @@ If the id is not in `src/content/media.json`, the build stops with "Unknown medi
 
 ## 4. Add a product
 
-1. Upload the photo with `npm run media` (see section 3).
-2. Go to `src/content/products`.
-3. Click **Add file**, then **Create new file**.
-4. Name it, for example `pink-heart-bouquet.md`.
-5. Copy this and change the values:
+1. Upload the photos with `npm run media` (see section 3).
+2. Create a new file in `src/content/products`, for example `pink-heart-bouquet.md`.
+3. Copy this and change the values:
 
 ```
 ---
@@ -125,7 +152,8 @@ Write the description here. It can be a few short sentences.
 You can start a new paragraph after an empty line.
 ```
 
-6. Click **Commit changes**.
+4. Check the product page in `npm run dev`.
+5. Run the checks, then commit the product file **and** `src/content/media.json`, and push (section 1).
 
 ### What each line means
 
@@ -147,7 +175,7 @@ The category names must be the **file names** in `src/content/categories`, witho
 
 ## 5. Change a product
 
-Open the file in `src/content/products` and click the pencil.
+Open the file in `src/content/products` in your editor. When you are done, check, commit and push (section 1).
 
 - **New price:** change the number after `price:`.
 - **New description:** change the text under the second `---`.
@@ -183,8 +211,8 @@ Category files are in `src/content/categories`. They end in `.json` and look lik
 1. Go to `src/content/categories`.
 2. Create a new file, for example `mothers-day.json`.
 3. Copy the example above and change the values.
-4. Commit.
-5. Add the new name (`mothers-day`) to the `categories` line of each product that belongs in it.
+4. Add the new name (`mothers-day`) to the `categories` line of each product that belongs in it.
+5. Check, commit and push (section 1).
 
 ### JSON rules
 
@@ -248,9 +276,13 @@ Ask the developer to change these. They are not in the content folders:
 
 - Phone number, email, address, Instagram and Facebook links
 - Business hours
-- The photos on the home page and the Events page
 - The text on buttons and section titles
 - Colours and fonts
+
+You can change the big photos at the top of pages yourself:
+
+- **Home page:** upload the new photo with the same id and `--force`: `npm run media -- add <file> heroes/home --force`.
+- **Events and Corporate pages:** they show the first photo of `events-gallery.json` and `corporate-gallery.json`. Change the order in those files.
 
 ---
 
@@ -264,6 +296,7 @@ Ask the developer to change these. They are not in the content folders:
 | The build fails right after you edited the top block | Check that both `---` lines are there and that you used spaces, not tabs.                             |
 | A JSON file fails                                    | Look for a missing comma, a missing quote, or an extra comma after the last line.                     |
 | The product does not show in the shop                | Check `available` is not `false`, and that at least one of its categories has `"visible": true`.      |
-| You do not see your change                           | Wait 2 minutes, then reload the page. Check for a green ✓ on GitHub.                                  |
+| You do not see your change                           | Check that you pushed. Wait 2 minutes, then reload the page. Check for a green ✓ on GitHub.           |
+| Photos are missing in `npm run dev` only             | The local copy of R2 is empty on this computer. See [MEDIA.md](MEDIA.md).                             |
 
-If you are stuck, send the developer a link to the change on GitHub and a screenshot of the error.
+Most errors show up earlier, in `npm run check` or `npm run build` on your computer. If you are stuck, send the developer the commit link on GitHub and the error text.
