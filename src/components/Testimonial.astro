@@ -2,25 +2,26 @@
 /**
  * One review: photo, quote and name. A slide of TestimonialCarousel.
  */
-import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import MediaPicture from './MediaPicture.astro';
+import { getImageMedia } from '../lib/content';
 
 interface Props {
   testimonial: CollectionEntry<'testimonials'>;
 }
 
 const { testimonial } = Astro.props;
-const { name, city, message, image } = testimonial.data;
+const { name, city, message } = testimonial.data;
+const image = await getImageMedia(testimonial.data.image);
 const byline = city ? `${name}, ${city}` : name;
 ---
 
 <figure class="testimonial">
   <div class="testimonial__photo">
-    <Picture
-      src={image}
+    <MediaPicture
+      media={image}
       alt={`Photo from ${name}'s review`}
-      formats={['avif', 'webp']}
-      widths={[320, 480, 640]}
+      maxWidth={720}
       sizes="(min-width: 860px) 280px, 70vw"
       loading="eager"
       decoding="async"

@@ -4,10 +4,10 @@ price: 50
 categories: [structures]
 tags: [new]
 images:
-  - ../../assets/products/centerpiece_01.jpg
-  - ../../assets/products/centerpiece_02.png
-  - ../../assets/products/centerpiece_03.png
-  - ../../assets/products/centerpiece_04.png
+  - products/centerpiece-01
+  - products/centerpiece-02
+  - products/centerpiece-03
+  - products/centerpiece-04
 order: 10
 popularity: 40
 added: 2026-11-15

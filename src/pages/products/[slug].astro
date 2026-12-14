@@ -1,6 +1,5 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import ChannelLinks from '../../components/ChannelLinks.astro';
@@ -13,6 +12,7 @@ import ProductMedia from '../../components/ProductMedia.astro';
 import ProductTags from '../../components/ProductTags.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
+  getImageMedia,
   getAvailableProducts,
   getCategoriesOf,
   getProductInfo,
@@ -20,6 +20,7 @@ import {
   type Product,
 } from '../../lib/content';
 import { buildMessage } from '../../lib/channels';
+import { imageUrl, ogUrl } from '../../lib/media-keys';
 import { formatPrice } from '../../lib/price';
 import { absoluteUrl, breadcrumbJsonLd, describe, productJsonLd } from '../../lib/seo';
 
@@ -48,7 +49,8 @@ const productRef = { id: product.id, name };
 const ORDER_FORM_ID = 'order-form';
 
 // Search and share data. The owner's description is used once it is no longer a TODO.
-const [mainImage] = images;
+const [mainRef] = images;
+const mainImage = mainRef ? await getImageMedia(mainRef) : undefined;
 const firstParagraph = (product.body ?? '')
   .trim()
   .split(/\n\s*\n/)[0]
@@ -59,13 +61,20 @@ const description = describe(
     : firstParagraph,
   `${name}, ${formatPrice(price)}. A custom balloon gift from Balloonistry in Kitchener-Waterloo. Order by form, WhatsApp, text or phone.`,
 );
+// Link preview: the square JPEG made at upload time (a WebP if there is none)
 const shareImage = mainImage
-  ? await getImage({ src: mainImage, width: 1200, height: 1200, format: 'jpg', fit: 'cover' })
+  ? mainImage.data.og
+    ? { url: ogUrl(mainImage.data), width: 1200, height: 1200 }
+    : {
+        url: imageUrl(mainImage.data, 1200),
+        width: Math.min(1200, mainImage.data.width),
+        height: Math.round(
+          (Math.min(1200, mainImage.data.width) * mainImage.data.height) / mainImage.data.width,
+        ),
+      }
   : undefined;
 // A small image for the quote list
-const thumb = mainImage
-  ? await getImage({ src: mainImage, width: 160, height: 160, format: 'webp', fit: 'cover' })
-  : undefined;
+const thumb = mainImage ? imageUrl(mainImage.data, 160) : undefined;
 
 // The same crumbs for the visible breadcrumbs and the JSON-LD
 const [firstCategory] = categories;
@@ -80,7 +89,7 @@ const jsonLd = [
     id: product.id,
     name,
     description,
-    imageUrl: shareImage ? absoluteUrl(shareImage.src) : '',
+    imageUrl: shareImage ? absoluteUrl(shareImage.url) : '',
     price,
   }),
   breadcrumbJsonLd(crumbs),
@@ -91,7 +100,7 @@ const jsonLd = [
   title={name}
   description={description}
   pageType="product"
-  image={mainImage}
+  image={shareImage}
   imageAlt={imageAlt ?? name}
   ogType="product"
   jsonLd={jsonLd}
@@ -114,7 +123,7 @@ const jsonLd = [
     <div class="product__info">
       <ProductTags tags={tags} addons={options.length > 0} />
       <h1 class="product__name">{name}</h1>
-      <ProductBuy product={product} image={thumb?.src}>
+      <ProductBuy product={product} image={thumb}>
         {firstParagraph && <p class="product__intro">{firstParagraph}</p>}
       </ProductBuy>
 

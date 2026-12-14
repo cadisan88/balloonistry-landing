@@ -2,7 +2,7 @@
  * Event decor: services and event types (docs/SPEC.md section 6).
  * Used on the home page and on the Events page.
  * Gallery photos are not here. To change them, edit src/content/events-gallery.json and
- * src/content/corporate-gallery.json (put new files in src/assets/events/).
+ * src/content/corporate-gallery.json (photos are media ids: add them with `npm run media`).
  */
 
 export const eventServices: string[] = [

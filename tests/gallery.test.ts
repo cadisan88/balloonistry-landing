@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'astro/zod';
@@ -12,9 +12,22 @@ const galleryFile = z.array(
   z.object({
     id: z.string().min(1),
     alt: z.string().min(1),
+    /** A media id. */
     image: z.string().min(1),
     ratio: z.number().positive().optional(),
   }),
+);
+
+/** Ids of the photos in src/content/media.json. */
+const mediaImages = new Set(
+  (
+    JSON.parse(readFileSync(resolve(CONTENT_DIR, 'media.json'), 'utf8')) as {
+      id: string;
+      kind: string;
+    }[]
+  )
+    .filter((row) => row.kind === 'image')
+    .map((row) => row.id),
 );
 
 const galleries = ['events-gallery.json', 'corporate-gallery.json'];
@@ -45,9 +58,9 @@ describe.each(galleries)('%s', (name) => {
     }
   });
 
-  it('points every photo to a file that exists', () => {
+  it('points every photo to an image in the media manifest', () => {
     for (const photo of photos) {
-      expect(existsSync(resolve(CONTENT_DIR, photo.image)), photo.image).toBe(true);
+      expect(mediaImages.has(photo.image), photo.image).toBe(true);
     }
   });
 });

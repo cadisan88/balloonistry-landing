@@ -3,7 +3,7 @@ name: Balloon Column
 price: 70
 categories: [structures]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 50
 popularity: 40
 added: 2026-10-01

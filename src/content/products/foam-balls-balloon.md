@@ -3,7 +3,7 @@ name: Foam Balls Balloon
 price: 40
 categories: [artistic-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 120
 popularity: 40
 added: 2026-10-01

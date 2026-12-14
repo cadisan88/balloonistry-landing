@@ -1,0 +1,85 @@
+---
+/**
+ * A photo from the media manifest (R2) as <picture>: AVIF, then WebP, then a WebP <img>.
+ * Sizes are made at upload time (scripts/media.ts), so there is no server resizing here.
+ * To show a crop, use `cropSquare` or `ratio`: the browser crops with CSS (object-fit: cover).
+ */
+import { asImage, type MediaEntry } from '../lib/content';
+import { imageKey, mediaUrl, pickWidth, srcset, widthsUpTo } from '../lib/media-keys';
+
+interface Props {
+  /** A photo of the media collection. A video throws an error. */
+  media: MediaEntry;
+  alt: string;
+  /** The `sizes` attribute: how wide the photo is shown. */
+  sizes: string;
+  /** Do not offer files wider than this. */
+  maxWidth?: number;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto' | undefined;
+  decoding?: 'async' | 'sync' | 'auto';
+  class?: string | undefined;
+  /** Show a square crop (the caller sets the box size). */
+  cropSquare?: boolean;
+  /** Show a crop with this width / height (browsers that support `attr()` in CSS). */
+  ratio?: number | undefined;
+}
+
+const {
+  media,
+  alt,
+  sizes,
+  maxWidth,
+  loading = 'lazy',
+  fetchpriority,
+  decoding = 'async',
+  class: className,
+  cropSquare = false,
+  ratio,
+} = Astro.props;
+
+const { data } = asImage(media);
+const avif = srcset(data, 'avif', maxWidth);
+const webp = srcset(data, 'webp', maxWidth);
+
+// The <img> fallback: a WebP of about 720 px (or the widest allowed)
+const fallbackWidth = pickWidth({ widths: widthsUpTo(data, maxWidth) }, 720);
+const src = mediaUrl(imageKey(data.id, data.hash, fallbackWidth, 'webp'));
+
+// The size attributes reserve the space, so the page does not jump while the photo loads
+const side = Math.min(data.width, data.height);
+const width = cropSquare ? side : data.width;
+const height = cropSquare ? side : data.height;
+---
+
+<picture>
+  <source type="image/avif" srcset={avif} sizes={sizes} />
+  <source type="image/webp" srcset={webp} sizes={sizes} />
+  <img
+    class:list={[{ 'media-picture--square': cropSquare }, className]}
+    {src}
+    {alt}
+    {width}
+    {height}
+    {loading}
+    {decoding}
+    fetchpriority={fetchpriority}
+    data-ratio={ratio}
+  />
+</picture>
+
+<style>
+  .media-picture--square {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  /* A crop from the gallery file. Browsers without attr() types show the whole photo. */
+  img[data-ratio] {
+    width: 100%;
+    height: auto;
+    aspect-ratio: attr(data-ratio type(<number>), auto);
+    object-fit: cover;
+  }
+</style>

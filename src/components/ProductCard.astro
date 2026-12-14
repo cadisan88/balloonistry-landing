@@ -1,7 +1,8 @@
 ---
-import { Picture, getImage } from 'astro:assets';
+import MediaPicture from './MediaPicture.astro';
 import ProductTags from './ProductTags.astro';
-import type { Product } from '../lib/content';
+import { getImageMedia, type Product } from '../lib/content';
+import { imageUrl } from '../lib/media-keys';
 import { formatPrice } from '../lib/price';
 
 export type { ProductList } from '../lib/analytics';
@@ -20,18 +21,14 @@ interface Props {
 
 const { product, list, position, heading: Heading = 'h3', zoomable = false } = Astro.props;
 const { name, price, tags, images, imageAlt, options } = product.data;
-const [mainImage] = images;
+const [mainRef] = images;
+const mainImage = mainRef ? await getImageMedia(mainRef) : undefined;
 const href = `/products/${product.id}/`;
 const alt = imageAlt ?? name;
 
 // A large image for the lightbox, and a small one for the quote list
-const full =
-  zoomable && mainImage
-    ? await getImage({ src: mainImage, width: 1600, format: 'webp' })
-    : undefined;
-const thumb = mainImage
-  ? await getImage({ src: mainImage, width: 160, height: 160, format: 'webp', fit: 'cover' })
-  : undefined;
+const full = zoomable && mainImage ? imageUrl(mainImage.data, 1600) : undefined;
+const thumb = mainImage ? imageUrl(mainImage.data, 160) : undefined;
 
 // Products with options need a choice first, so the card links to the product page
 const canAddDirectly = options.length === 0;
@@ -42,7 +39,7 @@ const photoProps =
         'aria-label': `View a larger photo of ${name}`,
         'data-lightbox-group': list,
         'data-lightbox-index': String(position - 1),
-        'data-full': full.src,
+        'data-full': full,
         'data-alt': alt,
         'data-media-open': '',
         'data-product': product.id,
@@ -57,15 +54,13 @@ const Photo = zoomable && full ? 'button' : 'div';
   <div class="product-card__media">
     <Photo class="product-card__photo" {...photoProps}>
       {mainImage && (
-        <Picture
-          src={mainImage}
+        <MediaPicture
+          media={mainImage}
           /* The name follows right below, so the default alt would only repeat it. */
           alt={zoomable ? '' : (imageAlt ?? '')}
-          formats={['avif', 'webp']}
-          widths={[240, 360, 480, 720]}
           sizes="(min-width: 1180px) 275px, (min-width: 860px) 24vw, (min-width: 600px) 31vw, 46vw"
-          width={720}
-          height={720}
+          maxWidth={720}
+          cropSquare
           loading="lazy"
         />
       )}
@@ -94,7 +89,7 @@ const Photo = zoomable && full ? 'button' : 'div';
         data-product={product.id}
         data-product-name={name}
         data-product-url={href}
-        data-product-image={thumb?.src}
+        data-product-image={thumb}
         data-base-price={price}
         data-qty="1"
         data-options="0"

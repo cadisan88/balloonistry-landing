@@ -1,10 +1,13 @@
 ---
-import { Picture } from 'astro:assets';
 import Icon, { type IconName } from './Icon.astro';
 import Sparkles from './Sparkles.astro';
 import Squiggle from './Squiggle.astro';
-import heroImage from '../assets/brand/hero-talk-30.jpg';
+import MediaPicture from './MediaPicture.astro';
 import { site } from '../config/site';
+import { getImageMedia } from '../lib/content';
+
+// The home photo is the media id "heroes/home" (src/content/media.json)
+const heroImage = await getImageMedia({ collection: 'media', id: 'heroes/home' });
 
 const facts: { icon: IconName; label: string }[] = [
   { icon: 'heart-handshake', label: 'Handmade locally' },
@@ -55,11 +58,10 @@ const [lead, word, end] = match ? [match[1], match[2], match[3]] : [site.tagline
 
     <div class="hero__frame">
       <div class="hero__media enter-scale enter-d2">
-        <Picture
-          src={heroImage}
+        <MediaPicture
+          media={heroImage}
           alt="Red, blush and white balloon arch around a sign that reads Talk Thirty to Me"
-          formats={['avif', 'webp']}
-          widths={[400, 600, 800, 1200]}
+          maxWidth={1200}
           sizes="(min-width: 1180px) 440px, (min-width: 860px) 38vw, 80vw"
           loading="eager"
           fetchpriority="high"

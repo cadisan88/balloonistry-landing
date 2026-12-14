@@ -1,10 +1,10 @@
 ---
-import { Picture } from 'astro:assets';
 import ChannelLinks from '../components/ChannelLinks.astro';
 import Confetti from '../components/Confetti.astro';
 import ContactForm from '../components/ContactForm.astro';
 import EventGallery from '../components/EventGallery.astro';
 import EventServices from '../components/EventServices.astro';
+import MediaPicture from '../components/MediaPicture.astro';
 import Fringe from '../components/Fringe.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import SectionHeader from '../components/SectionHeader.astro';
@@ -57,11 +57,10 @@ const steps = [
         <div class="events-hero__frame">
           <Confetti variant="frame" />
           <div class="events-hero__media enter-scale enter-d2">
-            <Picture
-              src={heroPhoto.image}
+            <MediaPicture
+              media={heroPhoto.image}
               alt={heroPhoto.alt}
-              formats={['avif', 'webp']}
-              widths={[480, 800, 1200]}
+              maxWidth={1200}
               sizes="(min-width: 1180px) 460px, (min-width: 860px) 40vw, 80vw"
               loading="eager"
               fetchpriority="high"

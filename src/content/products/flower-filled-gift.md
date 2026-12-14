@@ -4,7 +4,7 @@ price: 80
 categories: [encapsulated, gift-balloons]
 tags: [new]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 featured: true
 order: 40
 popularity: 70

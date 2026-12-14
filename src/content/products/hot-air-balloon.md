@@ -4,7 +4,7 @@ price: 75
 categories: [hot-air-balloons]
 tags: [best-seller]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 featured: true
 order: 80
 popularity: 90

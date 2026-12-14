@@ -1,0 +1,101 @@
+[
+  {
+    "id": "events/placeholder-arch",
+    "hash": "482782b9",
+    "kind": "image",
+    "width": 1500,
+    "height": 1000,
+    "widths": [160, 320, 480, 720, 960, 1200],
+    "og": true
+  },
+  {
+    "id": "events/placeholder-columns",
+    "hash": "e12df577",
+    "kind": "image",
+    "width": 1500,
+    "height": 1000,
+    "widths": [160, 320, 480, 720, 960, 1200],
+    "og": true
+  },
+  {
+    "id": "events/placeholder-garland",
+    "hash": "f5bb6ff0",
+    "kind": "image",
+    "width": 1500,
+    "height": 1000,
+    "widths": [160, 320, 480, 720, 960, 1200],
+    "og": true
+  },
+  {
+    "id": "heroes/home",
+    "hash": "9258dea9",
+    "kind": "image",
+    "width": 1215,
+    "height": 2160,
+    "widths": [160, 320, 480, 720, 960, 1200],
+    "og": true
+  },
+  {
+    "id": "products/centerpiece-01",
+    "hash": "72a23932",
+    "kind": "image",
+    "width": 549,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  },
+  {
+    "id": "products/centerpiece-02",
+    "hash": "a53ea444",
+    "kind": "image",
+    "width": 563,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  },
+  {
+    "id": "products/centerpiece-03",
+    "hash": "8aedb533",
+    "kind": "image",
+    "width": 563,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  },
+  {
+    "id": "products/centerpiece-04",
+    "hash": "67ad2827",
+    "kind": "image",
+    "width": 563,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  },
+  {
+    "id": "products/placeholder",
+    "hash": "2c236ae4",
+    "kind": "image",
+    "width": 1200,
+    "height": 1200,
+    "widths": [160, 320, 480, 720, 960, 1200],
+    "og": true
+  },
+  {
+    "id": "testimonials/review-02",
+    "hash": "ee6cf896",
+    "kind": "image",
+    "width": 563,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  },
+  {
+    "id": "testimonials/review-03",
+    "hash": "e1a2d44f",
+    "kind": "image",
+    "width": 563,
+    "height": 751,
+    "widths": [160, 320, 480],
+    "og": true
+  }
+]

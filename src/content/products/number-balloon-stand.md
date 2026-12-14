@@ -3,7 +3,7 @@ name: Number Balloon Stand
 price: 35
 categories: [structures, birthday-balloons]
 images:
-  - ../../assets/products/placeholder.jpg
+  - products/placeholder
 order: 160
 popularity: 40
 added: 2026-10-01

@@ -14,7 +14,8 @@
     "test": "vitest run --passWithNoTests",
     "build": "astro build",
     "preview": "astro build && wrangler dev",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "media": "node scripts/media.ts"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.8",
@@ -29,6 +30,7 @@
     "eslint-plugin-astro": "^3.2.1",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
+    "sharp": "^0.35.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.73.0",
     "vitest": "^5.1.0",
