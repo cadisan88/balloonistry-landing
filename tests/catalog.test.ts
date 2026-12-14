@@ -4,6 +4,7 @@ import {
   compareProducts,
   featuredProducts,
   listedProducts,
+  photoAlt,
   productsInCategory,
   relatedProducts,
   isSortKey,
@@ -246,5 +247,20 @@ describe('compareProducts', () => {
       { name: 'A', order: 5 },
     ];
     expect(same.sort(compareProducts('recommended')).map((row) => row.name)).toEqual(['A', 'Z']);
+  });
+});
+
+describe('photoAlt', () => {
+  const images = [{ alt: 'Gold bubble balloon' }, {}, { alt: 'Close-up of the flowers' }, {}];
+
+  it('uses the own alt text of a photo', () => {
+    expect(photoAlt('Cloud', images, 0)).toBe('Gold bubble balloon');
+    expect(photoAlt('Cloud', images, 2)).toBe('Close-up of the flowers');
+  });
+
+  it('falls back to the name, then "<name>, photo N"', () => {
+    expect(photoAlt('Cloud', [{}], 0)).toBe('Cloud');
+    expect(photoAlt('Cloud', images, 1)).toBe('Cloud, photo 2');
+    expect(photoAlt('Cloud', images, 3)).toBe('Cloud, photo 4');
   });
 });

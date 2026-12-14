@@ -42,6 +42,24 @@ describe('broken product files fail the build', { timeout: 120_000 }, () => {
     expect(output).toContain('Unknown media id');
   });
 
+  it('fails on an unknown media id in the object form', () => {
+    const { status, output } = syncWith('unknown-media-object.md');
+    expect(status).not.toBe(0);
+    expect(output).toContain('Unknown media id');
+  });
+
+  it('fails on an empty alt text', () => {
+    const { status, output } = syncWith('empty-alt.md');
+    expect(status).not.toBe(0);
+    expect(output).toContain('alt');
+  });
+
+  it('accepts photos in the object form (control: the fixture is valid)', () => {
+    const { status, output } = syncWith('object-form-images.md');
+    expect(output).not.toContain('__test-fixture__');
+    expect(status).toBe(0);
+  });
+
   it('fails on a negative price', () => {
     const { status, output } = syncWith('bad-price.md');
     expect(status).not.toBe(0);

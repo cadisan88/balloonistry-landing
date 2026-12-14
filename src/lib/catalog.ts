@@ -164,3 +164,15 @@ export function relatedProducts<P extends ProductLike>(
     .filter((other) => other.id !== product.id)
     .slice(0, MAX_RELATED);
 }
+
+/**
+ * The alt text of photo `index` (0 is the main photo) of a product: its own `alt`, else the product name
+ * for the main photo and "<name>, photo N" for the others.
+ */
+export function photoAlt(
+  name: string,
+  images: readonly { alt?: string | undefined }[],
+  index: number,
+): string {
+  return images[index]?.alt ?? (index === 0 ? name : `${name}, photo ${String(index + 1)}`);
+}

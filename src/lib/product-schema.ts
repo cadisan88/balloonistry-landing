@@ -20,6 +20,25 @@ export const optionGroup = z.object({
   choices: z.array(optionChoice).min(1).max(12),
 });
 
+/** The alt text of one photo (1 to 150 characters). */
+export const ALT_MAX = 150;
+
+/** A photo entry: a plain media id, or `{ id, alt? }`. The result is always `{ image, alt? }`. */
+function photoEntry<M extends z.ZodType>(mediaRef: M) {
+  return z
+    .preprocess(
+      (value) => (typeof value === 'object' && value !== null ? value : { id: value }),
+      z.strictObject({
+        id: mediaRef,
+        alt: z.string().trim().min(1).max(ALT_MAX).optional(),
+      }),
+    )
+    .transform((photo) => {
+      const { id, alt } = photo as { id: z.output<M>; alt?: string | undefined };
+      return { image: id, ...(alt === undefined ? {} : { alt }) };
+    });
+}
+
 /**
  * @param categoryRef checks one category id
  * @param mediaRef checks one photo id (the product photos)
@@ -39,10 +58,11 @@ export function productSchema<
     price: z.number().positive().optional(),
     categories: z.array(categoryRef).min(1),
     tags: z.array(z.enum(PRODUCT_TAGS)).default([]),
-    /** Media ids of photos. The first image is the main photo. */
-    images: z.array(mediaRef).min(1),
-    /** Default: the product name. */
-    imageAlt: z.string().max(150).optional(),
+    /**
+     * Photos. The first one is the main photo. An entry is a media id, or `{ id, alt }` to give the photo
+     * its own alt text. Both forms become `{ image, alt? }`.
+     */
+    images: z.array(photoEntry(mediaRef)).min(1),
     /** Shown on the home page. */
     featured: z.boolean().default(false),
     /** false = hidden everywhere. */

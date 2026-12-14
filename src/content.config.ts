@@ -69,6 +69,7 @@ const categories = defineCollection({
 const products = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/products' }),
   // The fields are in src/lib/product-schema.ts (shared with the local product tool).
+  // `images` entries are ids or { id, alt }. Changing the shape needs an edit here so Astro drops its cache.
   schema: productSchema(categoryReference, mediaReference),
 });
 

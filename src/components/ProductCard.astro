@@ -20,11 +20,11 @@ interface Props {
 }
 
 const { product, list, position, heading: Heading = 'h3', zoomable = false } = Astro.props;
-const { name, price, tags, images, imageAlt, options } = product.data;
-const [mainRef] = images;
-const mainImage = mainRef ? await getImageMedia(mainRef) : undefined;
+const { name, price, tags, images, options } = product.data;
+const [main] = images;
+const mainImage = main ? await getImageMedia(main.image) : undefined;
 const href = `/products/${product.id}/`;
-const alt = imageAlt ?? name;
+const alt = main?.alt ?? name;
 
 // A large image for the lightbox, and a small one for the quote list
 const full = zoomable && mainImage ? imageUrl(mainImage.data, 1600) : undefined;
@@ -57,7 +57,7 @@ const Photo = zoomable && full ? 'button' : 'div';
         <MediaPicture
           media={mainImage}
           /* The name follows right below, so the default alt would only repeat it. */
-          alt={zoomable ? '' : (imageAlt ?? '')}
+          alt={zoomable ? '' : (main?.alt ?? '')}
           sizes="(min-width: 1180px) 275px, (min-width: 860px) 24vw, (min-width: 600px) 31vw, 46vw"
           maxWidth={720}
           cropSquare

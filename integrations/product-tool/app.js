@@ -15,9 +15,10 @@ const THUMB_WIDTH = 160;
  * @typedef {{ label: string, price: string }} Choice
  * @typedef {{ name: string, type: 'single' | 'multiple', choices: Choice[] }} Group
  * @typedef {{ media: string, poster: string }} VideoRow
+ * @typedef {{ id: string, alt: string }} Photo
  * @typedef {{
  *   name: string, slug: string, price: string, categories: string[], tags: string[],
- *   images: string[], imageAlt: string, featured: boolean, available: boolean,
+ *   images: Photo[], featured: boolean, available: boolean,
  *   order: string, popularity: string, added: string, features: string[],
  *   videos: VideoRow[], options: Group[], body: string
  * }} FormState
@@ -58,7 +59,6 @@ const text = {
   name: /** @type {HTMLInputElement} */ (byId('name')),
   slug: /** @type {HTMLInputElement} */ (byId('slug')),
   price: /** @type {HTMLInputElement} */ (byId('price')),
-  imageAlt: /** @type {HTMLInputElement} */ (byId('imageAlt')),
   order: /** @type {HTMLInputElement} */ (byId('order')),
   popularity: /** @type {HTMLInputElement} */ (byId('popularity')),
   added: /** @type {HTMLInputElement} */ (byId('added')),
@@ -109,7 +109,6 @@ function emptyForm() {
     categories: [],
     tags: [],
     images: [],
-    imageAlt: '',
     featured: false,
     available: true,
     order: '100',
@@ -130,7 +129,6 @@ function readScalars() {
   form.name = text.name.value;
   form.slug = text.slug.value;
   form.price = text.price.value;
-  form.imageAlt = text.imageAlt.value;
   form.order = text.order.value;
   form.popularity = text.popularity.value;
   form.added = text.added.value;
@@ -144,7 +142,6 @@ function writeScalars() {
   text.name.value = form.name;
   text.slug.value = form.slug;
   text.price.value = form.price;
-  text.imageAlt.value = form.imageAlt;
   text.order.value = form.order;
   text.popularity.value = form.popularity;
   text.added.value = form.added;
@@ -305,6 +302,10 @@ function renderMode() {
 }
 
 text.name.addEventListener('input', () => {
+  const name = text.name.value.trim() || 'the product name';
+  for (const hint of formEl.querySelectorAll('[data-alt-hint]')) {
+    hint.textContent = altHint(Number(hint.getAttribute('data-alt-hint')), name);
+  }
   if (mode === 'create' && !slugEdited) {
     text.slug.value = slugFromName(text.name.value);
     updateSlugHint();
@@ -397,11 +398,43 @@ function renderTags() {
 // ---------------------------------------------------------------------------
 // Photos
 
+/** @param {number} index @param {string} name */
+function altHint(index, name) {
+  return index === 0
+    ? 'Optional, up to 150 characters. Default: the product name.'
+    : `Optional, up to 150 characters. Default: ${name}, photo ${index + 1}.`;
+}
+
 function renderImages() {
   const list = byId('images');
-  const items = form.images.map((id, index) => {
+  const name = text.name.value.trim() || 'the product name';
+  const items = form.images.map((photo, index) => {
+    const { id } = photo;
     const info = el('div', { class: 'media-body' }, el('div', { class: 'media-id', text: id }));
     if (index === 0) info.append(el('span', { class: 'tag-main', text: 'Main photo' }));
+    const altId = `img-alt-${index}`;
+    const hintId = `img-alt-hint-${index}`;
+    info.append(
+      el('label', { for: altId, text: `Photo ${index + 1} alt text` }),
+      el('input', {
+        id: altId,
+        type: 'text',
+        autocomplete: 'off',
+        maxlength: '150',
+        value: photo.alt,
+        'aria-describedby': hintId,
+        oninput: (/** @type {Event} */ event) => {
+          photo.alt = /** @type {HTMLInputElement} */ (event.target).value;
+        },
+      }),
+      el('p', {
+        id: hintId,
+        class: 'hint',
+        'data-alt-hint': String(index),
+        text: altHint(index, name),
+      }),
+      el('p', { class: 'row-error', 'data-error-for': `images.${index}`, role: 'alert' }),
+    );
     const actions = el(
       'div',
       { class: 'item-actions' },
@@ -437,7 +470,7 @@ function renderImages() {
  * @param {number} delta
  */
 function moveImage(index, delta) {
-  const id = form.images[index];
+  const id = form.images[index]?.id;
   if (move(form.images, index, delta) < 0) return;
   pendingFocus = `img-${delta < 0 ? 'up' : 'down'}-${id}`;
   renderImages();
@@ -456,7 +489,7 @@ function renderPicker() {
       : `${matches.length} photos`;
   byId('picker').replaceChildren(
     ...shown.map((entry) => {
-      const added = form.images.includes(entry.id);
+      const added = form.images.some((photo) => photo.id === entry.id);
       const body = el(
         'div',
         { class: 'media-body' },
@@ -468,7 +501,7 @@ function renderPicker() {
         button(
           added ? 'Added' : 'Add',
           () => {
-            form.images.push(entry.id);
+            form.images.push({ id: entry.id, alt: '' });
             renderImages();
             renderPicker();
             pickerStatus.textContent = `Added ${entry.id}.`;
@@ -841,7 +874,12 @@ function showErrors(errors) {
   /** @type {Map<string, string[]>} */
   const byRoot = new Map();
   for (const error of errors) {
-    const root = error.path.split('.')[0] ?? '';
+    const photo = /^images\.(\d+)\./.exec(error.path);
+    // A photo error is shown next to its row
+    const root =
+      photo && formEl.querySelector(`[data-error-for="images.${photo[1] ?? ''}"]`)
+        ? `images.${photo[1] ?? ''}`
+        : (error.path.split('.')[0] ?? '');
     const line = error.path.includes('.')
       ? `${humanPath(error.path)}: ${error.message}`
       : error.message;
@@ -924,6 +962,26 @@ function resetToCreate() {
   text.name.focus();
 }
 
+/**
+ * The photos of a file: each entry is an id or `{ id, alt }`. An old `imageAlt` becomes the alt of photo 1.
+ * @param {unknown} value
+ * @param {unknown} legacyAlt
+ * @returns {Photo[]}
+ */
+function photos(value, legacyAlt) {
+  /** @type {Photo[]} */
+  const out = [];
+  for (const item of Array.isArray(value) ? value : []) {
+    if (typeof item === 'string') out.push({ id: item, alt: '' });
+    else if (typeof item === 'object' && item !== null && typeof item.id === 'string') {
+      out.push({ id: item.id, alt: typeof item.alt === 'string' ? item.alt : '' });
+    }
+  }
+  const [first] = out;
+  if (first && first.alt === '' && typeof legacyAlt === 'string') first.alt = legacyAlt;
+  return out;
+}
+
 /** @param {unknown} value */
 function strings(value) {
   return Array.isArray(value) ? value.filter((item) => typeof item === 'string') : [];
@@ -948,8 +1006,7 @@ function loadProduct(product) {
     price: numberText(data['price'], ''),
     categories: strings(data['categories']),
     tags: strings(data['tags']).filter((tag) => tagNames.includes(tag)),
-    images: strings(data['images']),
-    imageAlt: typeof data['imageAlt'] === 'string' ? data['imageAlt'] : '',
+    images: photos(data['images'], data['imageAlt']),
     featured: data['featured'] === true,
     available: data['available'] !== false,
     order: numberText(data['order'], '100'),
@@ -1005,7 +1062,7 @@ function renderProduct(product) {
     return item;
   }
   const name = typeof data['name'] === 'string' ? data['name'] : product.slug;
-  const mainPhoto = strings(data['images'])[0];
+  const mainPhoto = photos(data['images'], undefined)[0]?.id;
   const cats = strings(data['categories']).map(categoryName).join(', ');
   const badges = el('ul', { class: 'badges' });
   if (data['featured'] === true) badges.append(el('li', { class: 'badge', text: 'Featured' }));
@@ -1094,8 +1151,10 @@ function buildPayload() {
     price: numberField(form.price),
     categories: form.categories,
     tags: form.tags,
-    images: form.images,
-    imageAlt: form.imageAlt.trim() || undefined,
+    images: form.images.map((photo) => {
+      const alt = photo.alt.trim();
+      return alt === '' ? photo.id : { id: photo.id, alt };
+    }),
     featured: form.featured,
     available: form.available,
     order: numberField(form.order),

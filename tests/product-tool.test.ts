@@ -55,8 +55,7 @@ const full: ProductInput = {
   price: 65.5,
   categories: ['balloon-bouquets', 'valentines-collection'],
   tags: ['new'],
-  images: ['products/a-1', 'products/a-2'],
-  imageAlt: 'Pink hearts, gold ribbon',
+  images: [{ image: 'products/a-1', alt: 'Pink hearts, gold ribbon' }, { image: 'products/a-2' }],
   featured: true,
   available: false,
   order: 20,
@@ -82,9 +81,9 @@ price: 65.5
 categories: [balloon-bouquets, valentines-collection]
 tags: [new]
 images:
-  - products/a-1
+  - id: products/a-1
+    alt: Pink hearts, gold ribbon
   - products/a-2
-imageAlt: Pink hearts, gold ribbon
 featured: true
 available: false
 order: 20
@@ -116,7 +115,7 @@ const minimal: ProductInput = {
   name: 'Cloud',
   categories: ['structures'],
   tags: [],
-  images: ['products/a-1'],
+  images: [{ image: 'products/a-1' }],
   featured: false,
   available: true,
   order: 100,
@@ -240,15 +239,32 @@ describe('serializer', () => {
     expect(parseFrontMatter(text).data['features']).toEqual(tricky);
   });
 
+  it('writes a plain id without alt and a mapping with alt, and reads both back', () => {
+    const text = serializeProduct(
+      {
+        ...minimal,
+        images: [{ image: 'products/a-1', alt: 'Gold bubble balloon' }, { image: 'products/a-2' }],
+      },
+      '',
+    );
+    expect(text).toContain(
+      'images:\n  - id: products/a-1\n    alt: Gold bubble balloon\n  - products/a-2\n',
+    );
+    const again = validateProduct(parseFrontMatter(text).data, context);
+    expect(again.ok && again.data.images).toEqual([
+      { image: 'products/a-1', alt: 'Gold bubble balloon' },
+      { image: 'products/a-2' },
+    ]);
+  });
+
   it('leaves out empty values and defaults', () => {
-    const text = serializeProduct({ ...minimal, imageAlt: '  ', price: undefined }, '');
+    const text = serializeProduct({ ...minimal, price: undefined }, '');
     expect(text).toBe(
       '---\nname: Cloud\ncategories: [structures]\nimages:\n  - products/a-1\norder: 100\npopularity: 0\n---\n',
     );
     for (const key of [
       'price',
       'tags',
-      'imageAlt',
       'featured',
       'available',
       'features',
@@ -315,10 +331,41 @@ describe('validation', () => {
   });
 
   it('rejects an unknown media id and a video used as a photo', () => {
-    expect(paths({ ...raw, images: ['products/missing'] })).toEqual(['images.0']);
-    expect(paths({ ...raw, images: ['products/v-1'] })).toEqual(['images.0']);
+    expect(paths({ ...raw, images: ['products/missing'] })).toEqual(['images.0.id']);
+    expect(paths({ ...raw, images: ['products/v-1'] })).toEqual(['images.0.id']);
+    expect(paths({ ...raw, images: [{ id: 'products/missing', alt: 'x' }] })).toEqual([
+      'images.0.id',
+    ]);
     const result = validateProduct({ ...raw, images: ['products/v-1'] }, context);
     expect(!result.ok && result.errors[0]?.message).toMatch(/video, not a photo/);
+  });
+
+  it('accepts the string form, the object form and a mixed list', () => {
+    const images = [
+      'products/a-1',
+      { id: 'products/a-2', alt: '  Gold balloon  ' },
+      { id: 'products/a-1' },
+    ];
+    const result = validateProduct({ ...raw, images }, context);
+    expect(result.ok && result.data.images).toEqual([
+      { image: 'products/a-1' },
+      { image: 'products/a-2', alt: 'Gold balloon' },
+      { image: 'products/a-1' },
+    ]);
+  });
+
+  it('rejects an empty or too long alt text and unknown keys of a photo', () => {
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: '' }] })).toEqual(['images.0.alt']);
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: '   ' }] })).toEqual([
+      'images.0.alt',
+    ]);
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(151) }] })).toEqual([
+      'images.0.alt',
+    ]);
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(150) }] })).toEqual([]);
+    expect(
+      paths({ ...raw, images: ['products/a-1', { id: 'products/a-2', atl: 'typo' }] }),
+    ).toEqual(['images.1']);
   });
 
   it('checks the kind of video and poster ids', () => {
@@ -338,7 +385,6 @@ describe('validation', () => {
     expect(paths({ ...raw, tags: ['sale'] })).toEqual(['tags.0']);
     expect(paths({ ...raw, popularity: 101 })).toEqual(['popularity']);
     expect(paths({ ...raw, order: 1.5 })).toEqual(['order']);
-    expect(paths({ ...raw, imageAlt: 'x'.repeat(151) })).toEqual(['imageAlt']);
     expect(
       paths({
         ...raw,
@@ -475,7 +521,11 @@ describe('saveProduct', () => {
   const request = (extra: Record<string, unknown> = {}) => ({
     mode: 'create',
     slug: 'pink-heart',
-    data: { ...full, available: true },
+    data: {
+      ...full,
+      available: true,
+      images: [{ id: 'products/a-1', alt: 'Pink hearts, gold ribbon' }, 'products/a-2'],
+    },
     body: 'Hello',
     ...extra,
   });
@@ -513,6 +563,19 @@ describe('saveProduct', () => {
     expect(await readdir(dir)).toEqual(['pink-heart.md']);
   });
 
+  it('does not write an old imageAlt back', async () => {
+    const original =
+      '---\nname: Old\nimageAlt: Old text\ncategories: [structures]\nimages: [products/a-1]\n---\n';
+    await writeFile(join(dir, 'pink-heart.md'), original);
+    const result = await saveProduct(
+      dir,
+      request({ mode: 'update', version: versionOf(original) }),
+      context,
+    );
+    expect(result.status).toBe(200);
+    expect(await readFile(join(dir, 'pink-heart.md'), 'utf8')).not.toContain('imageAlt');
+  });
+
   it('answers 409 for a wrong version and leaves the file alone', async () => {
     const original = '---\nname: Old\n---\n';
     await writeFile(join(dir, 'pink-heart.md'), original);
@@ -545,7 +608,7 @@ describe('saveProduct', () => {
       expect(result.body.errors?.map((error) => error.path)).toEqual([
         'name',
         'categories.0',
-        'images.0',
+        'images.0.id',
       ]);
     }
     expect(await readdir(dir)).toEqual([]);
