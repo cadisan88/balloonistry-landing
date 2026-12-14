@@ -1019,11 +1019,13 @@ function renderProduct(product) {
     el(
       'div',
       { class: 'media-body' },
-      el('div', { class: 'product-name', text: name }),
-      el('p', {
-        class: 'hint',
-        text: `${product.slug} · ${price} · order ${numberText(data['order'], '100')}`,
-      }),
+      el(
+        'div',
+        { class: 'product-title' },
+        el('span', { class: 'order-chip', text: `Order ${numberText(data['order'], '100')}` }),
+        el('span', { class: 'product-name', text: name }),
+      ),
+      el('p', { class: 'hint', text: `${product.slug} · ${price}` }),
       el('p', { class: 'hint', text: cats || 'No category' }),
       badges,
     ),
