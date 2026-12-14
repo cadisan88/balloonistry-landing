@@ -80,11 +80,12 @@ export function allKeys(entry: ImageMedia | VideoMedia): string[] {
   return entry.kind === 'image' ? imageFiles(entry).map((file) => file.key) : [videoFileKey(entry)];
 }
 
-/** The manifest with `entry` added or replaced, sorted by id. */
+/**
+ * The manifest with `entry` added or replaced. The entry goes to the end, so the file is in
+ * upload order: the last entry is the newest (the media tool lists it first).
+ */
 export function upsertEntry<T extends { id: string }>(manifest: T[], entry: T): T[] {
-  return [...manifest.filter((row) => row.id !== entry.id), entry].sort((a, b) =>
-    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
-  );
+  return [...manifest.filter((row) => row.id !== entry.id), entry];
 }
 
 export interface AddArgs {

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Media upload (local only)</title>
+    <link rel="stylesheet" href="/__media-tool/tokens.css" />
+    <link rel="stylesheet" href="/__media-tool/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Media upload (local only)</h1>
+      <p class="lead">
+        Runs <code>npm run media</code> for you. It uploads to the real R2 bucket unless
+        &ldquo;Local only&rdquo; is ticked. Works only while <code>npm run dev</code> runs.
+      </p>
+
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="path">File path</label>
+          <div class="path-row">
+            <input
+              id="path"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="C:\photos\hot-air-balloon-1.jpg"
+              aria-describedby="path-hint"
+            />
+            <button id="browse" type="button" class="secondary">Browse&hellip;</button>
+          </div>
+          <p id="path-hint" class="hint">Click Browse&hellip; or paste the full path.</p>
+          <figure class="preview" aria-label="Preview">
+            <div id="preview-box" class="preview-box"></div>
+            <figcaption id="preview-caption" class="hint"></figcaption>
+            <p id="preview-error" class="row-error" role="alert"></p>
+          </figure>
+        </div>
+        <fieldset class="field folders">
+          <legend>Folder</legend>
+          <div class="pills">
+            <label class="pill"
+              ><input type="radio" name="folder" value="products" checked /><span
+                >products</span
+              ></label
+            >
+            <label class="pill"
+              ><input type="radio" name="folder" value="events" /><span>events</span></label
+            >
+            <label class="pill"
+              ><input type="radio" name="folder" value="corporate" /><span>corporate</span></label
+            >
+            <label class="pill"
+              ><input type="radio" name="folder" value="testimonials" /><span
+                >testimonials</span
+              ></label
+            >
+            <label class="pill"
+              ><input type="radio" name="folder" value="heroes" /><span>heroes</span></label
+            >
+            <label class="pill"
+              ><input type="radio" name="folder" value="categories" /><span>categories</span></label
+            >
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="id">Name</label>
+          <input
+            id="id"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            pattern="[a-z0-9]+(?:[/\-][a-z0-9]+)*"
+            placeholder="hot-air-balloon-1"
+            aria-describedby="id-hint id-full"
+          />
+          <p id="id-hint" class="hint">
+            Lowercase letters, digits and -. The id is &lt;folder&gt;/&lt;name&gt;.
+          </p>
+          <p id="id-full" class="hint id-full"></p>
+        </div>
+
+        <div class="checks">
+          <label class="check"><input id="localOnly" type="checkbox" /> Local only</label>
+          <div>
+            <label class="check"
+              ><input id="force" type="checkbox" /> Replace existing (--force)</label
+            >
+            <p id="force-note" class="hint" hidden>This id is in media.json already.</p>
+          </div>
+          <label class="check"
+            ><input id="og" type="checkbox" checked /> Make link-preview image (og)</label
+          >
+        </div>
+
+        <p class="command-label">Command</p>
+        <pre id="command" class="command"></pre>
+
+        <div class="actions">
+          <button id="submit" type="submit">Convert and upload</button>
+          <button id="clear" type="button" class="secondary">Clear</button>
+        </div>
+        <p id="message" class="message" role="status"></p>
+        <pre id="output" class="output" aria-live="polite" aria-label="Output"></pre>
+      </form>
+
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Media in media.json (newest first)</h2>
+        <p id="list-status" class="hint" role="status">Loading...</p>
+        <p id="list-note" class="hint"></p>
+        <ul id="list" class="list"></ul>
+      </section>
+    </main>
+    <script type="module" src="/__media-tool/app.js"></script>
+  </body>
+</html>

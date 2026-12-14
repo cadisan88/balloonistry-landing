@@ -51,7 +51,7 @@ Never commit real secrets. In production, secrets go in with `wrangler secret pu
 
 | Command           | What it does                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`     | Dev server at http://localhost:4321 with hot reload                                                           |
+| `npm run dev`     | Dev server at http://localhost:4321 with hot reload. Media upload form: `/__media-tool` (dev only)            |
 | `npm run preview` | Builds, then runs the real Worker at http://localhost:8787                                                    |
 | `npm run check`   | `wrangler types` and `astro check`                                                                            |
 | `npm run lint`    | ESLint and Prettier check                                                                                     |

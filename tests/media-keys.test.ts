@@ -91,10 +91,14 @@ describe('upload plan', () => {
     expect(imageFiles({ ...entry, og: false })).toHaveLength(10);
   });
 
-  it('upserts sorted by id', () => {
-    const rows = upsertEntry([{ id: 'b' }, { id: 'a', x: 1 }], { id: 'a', x: 2 } as { id: string });
-    expect(rows.map((row) => row.id)).toEqual(['a', 'b']);
-    expect(rows[0]).toMatchObject({ x: 2 });
+  it('appends new entries and moves a replaced entry to the end (upload order)', () => {
+    const rows = upsertEntry([{ id: 'b' }, { id: 'a', x: 1 }, { id: 'c' }], {
+      id: 'a',
+      x: 2,
+    } as { id: string });
+    expect(rows.map((row) => row.id)).toEqual(['b', 'c', 'a']);
+    expect(rows.at(-1)).toMatchObject({ x: 2 });
+    expect(upsertEntry([{ id: 'b' }], { id: 'a' }).map((row) => row.id)).toEqual(['b', 'a']);
   });
 
   it('writes number lists on one line with a final newline', () => {
