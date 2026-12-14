@@ -157,6 +157,17 @@ You can start a new paragraph after an empty line.
 4. Check the product page in `npm run dev`.
 5. Run the checks, then commit the product file **and** `src/content/media.json`, and push (section 1).
 
+### Use the product tool (local only)
+
+Instead of writing the file by hand, you can fill in a form:
+
+1. Upload the photos with `npm run media` (section 3), then run `npm run dev`.
+2. Open http://localhost:4321/__product-tool and fill in the form. Pick the photos from the list: the first one is the main photo, and the first category is the main category.
+3. Click **Create product**. The page shows a link to the new product page. To change a product later, click **Update** on it in the list below the form.
+4. Check the product page, run the checks, then commit the product file **and** `src/content/media.json`, and push (section 1).
+
+The tool only exists while `npm run dev` runs, only answers your own computer, and is never part of the build. It writes the same `.md` file as the manual steps above, so you can still edit the file by hand. Code: `integrations/product-tool/`.
+
 ### What each line means
 
 | Line         | Must I write it? | What it does                                                                                                                         |

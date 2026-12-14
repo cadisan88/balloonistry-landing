@@ -6,17 +6,12 @@ import {
   browseCommand,
   buildArgv,
   checkPath,
-  checkRequest,
   hasAllowedExtension,
-  isAllowedHost,
-  isLoopback,
-  isSameOrigin,
   parseBrowseOutput,
   pathBodySchema,
   reversedManifest,
   fetchBodySchema,
   findEntry,
-  isSameOriginFetch,
   mediaListResponse,
   parseMediaBinding,
   parseRange,
@@ -26,6 +21,13 @@ import {
   thumbnailKey,
   tidyWranglerError,
 } from '../integrations/media-tool/server';
+import {
+  checkRequest,
+  isAllowedHost,
+  isLoopback,
+  isSameOrigin,
+  isSameOriginFetch,
+} from '../integrations/shared/http';
 
 const fs = (isFile: boolean | 'missing') => ({
   stat: async () => {

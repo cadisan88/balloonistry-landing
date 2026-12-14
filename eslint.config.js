@@ -14,8 +14,8 @@ export default defineConfig(
     },
   },
   {
-    // Browser script of the local media tool
-    files: ['integrations/media-tool/app.js'],
+    // Browser scripts of the local media and product tools
+    files: ['integrations/media-tool/app.js', 'integrations/product-tool/app.js'],
     languageOptions: {
       globals: {
         document: 'readonly',
@@ -30,6 +30,11 @@ export default defineConfig(
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         HTMLVideoElement: 'readonly',
+        HTMLSelectElement: 'readonly',
+        HTMLTextAreaElement: 'readonly',
+        HTMLImageElement: 'readonly',
+        window: 'readonly',
+        CSS: 'readonly',
       },
     },
   },
