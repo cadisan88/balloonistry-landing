@@ -1,7 +1,7 @@
 [
   {
     "id": "default",
-    "shipping": "TODO: shipping and delivery text from the owner.",
-    "returns": "TODO: returns and refunds text from the owner."
+    "shipping": "Delivery and pickup options are arranged after your order is confirmed. We offer local delivery within Kitchener, Waterloo, Cambridge, Guelph, and surrounding areas (fees apply), as well as scheduled pickup by appointment. Delivery and pickup time windows are discussed directly with the customer. For full details, please review our Shipping & Pickup Policy on the website before placing your order.",
+    "returns": "All orders are custom-made with care. Cancellations must be made at least 48 hours before your scheduled pickup or delivery, and any defects must be reported within 30 minutes of receiving your order. Please note that helium balloons are sensitive to weather and handling, which is beyond our control. For full details, including our policies on refunds, cancellations, and product responsibility, please see our Refund & Cancellation Policy on the website."
   }
 ]
