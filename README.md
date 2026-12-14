@@ -49,17 +49,17 @@ Never commit real secrets. In production, secrets go in with `wrangler secret pu
 
 ## Commands
 
-| Command           | What it does                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`     | Dev server at http://localhost:4321 with hot reload. Media upload form: `/__media-tool` (dev only)            |
-| `npm run preview` | Builds, then runs the real Worker at http://localhost:8787                                                    |
-| `npm run check`   | `wrangler types` and `astro check`                                                                            |
-| `npm run lint`    | ESLint and Prettier check                                                                                     |
-| `npm run format`  | Prettier write                                                                                                |
-| `npm run test`    | Vitest (about 15 s: includes the broken-content build test)                                                   |
-| `npm run build`   | Production build into `dist/`                                                                                 |
-| `npm run deploy`  | Build and `wrangler deploy` (normally Workers Builds does this)                                               |
-| `npm run media`   | `npm run media -- add <file> <id>`: upload a photo or video to R2 and `media.json` (see [MEDIA.md](MEDIA.md)) |
+| Command           | What it does                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`     | Dev server at http://localhost:4321 with hot reload. Media upload form: `/__media-tool`, product form: `/__product-tool` (dev only) |
+| `npm run preview` | Builds, then runs the real Worker at http://localhost:8787                                                                          |
+| `npm run check`   | `wrangler types` and `astro check`                                                                                                  |
+| `npm run lint`    | ESLint and Prettier check                                                                                                           |
+| `npm run format`  | Prettier write                                                                                                                      |
+| `npm run test`    | Vitest (about 15 s: includes the broken-content build test)                                                                         |
+| `npm run build`   | Production build into `dist/`                                                                                                       |
+| `npm run deploy`  | Build and `wrangler deploy` (normally Workers Builds does this)                                                                     |
+| `npm run media`   | `npm run media -- add <file> <id>`: upload a photo or video to R2 and `media.json` (see [MEDIA.md](MEDIA.md))                       |
 
 Run `npm run check && npm run lint && npm run test && npm run build` before each commit.
 

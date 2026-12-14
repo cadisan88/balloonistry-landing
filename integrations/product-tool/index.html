@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Products (local only)</title>
+    <link rel="stylesheet" href="/__product-tool/tokens.css" />
+    <link rel="stylesheet" href="/__product-tool/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Products (local only)</h1>
+      <p class="lead">
+        Creates and updates the files in <code>src/content/products</code>. Works only while
+        <code>npm run dev</code> runs. Photos and videos come from the
+        <a href="/__media-tool">media tool</a>.
+      </p>
+      <p id="thumbs-note" class="hint" hidden>
+        The MEDIA binding uses the real bucket (remote: true), so thumbnails stay off until you ask.
+        <button id="show-thumbs" type="button" class="secondary small">Show thumbnails</button>
+      </p>
+
+      <form id="form" novalidate aria-labelledby="form-title">
+        <h2 id="form-title">New product</h2>
+        <p id="mode" class="mode" role="status"></p>
+        <div id="leave" class="notice" role="alert" hidden>
+          <p id="leave-text">You have unsaved changes.</p>
+          <div class="actions">
+            <button id="leave-yes" type="button" class="secondary">Discard changes</button>
+            <button id="leave-no" type="button" class="secondary">Keep editing</button>
+          </div>
+        </div>
+        <div id="problems" class="notice notice-error" tabindex="-1" hidden>
+          <p id="problems-title"></p>
+          <ul id="problems-list"></ul>
+        </div>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" type="text" autocomplete="off" maxlength="80" required />
+          <p class="row-error" data-error-for="name" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="slug">Slug</label>
+          <input
+            id="slug"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="80"
+            required
+            aria-describedby="slug-hint"
+          />
+          <p id="slug-hint" class="hint">
+            The slug is the web address: <span id="slug-url"></span>
+          </p>
+          <p class="row-error" data-error-for="slug" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="price">Price (CAD)</label>
+          <input
+            id="price"
+            type="number"
+            min="0.01"
+            step="0.01"
+            inputmode="decimal"
+            aria-describedby="price-hint"
+          />
+          <p id="price-hint" class="hint">Empty shows &ldquo;Request a quote&rdquo;.</p>
+          <p class="row-error" data-error-for="price" role="alert"></p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Categories</legend>
+          <p class="hint" id="categories-hint">
+            Choose at least one. The first one is the main category.
+          </p>
+          <div id="categories" class="pills" aria-describedby="categories-hint"></div>
+          <ol id="categories-order" class="order-list" aria-label="Chosen categories"></ol>
+          <p class="row-error" data-error-for="categories" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Tags</legend>
+          <div id="tags" class="pills"></div>
+          <p class="row-error" data-error-for="tags" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Photos</legend>
+          <p class="hint">
+            Add at least one. The first is the main photo.
+            <a href="/__media-tool" target="_blank" rel="noopener">Upload new media</a> (opens in a
+            new tab), then
+            <button id="reload-media" type="button" class="secondary small">
+              Reload media list
+            </button>
+          </p>
+          <ol id="images" class="media-list" aria-label="Photos of this product"></ol>
+          <p class="row-error" data-error-for="images" role="alert"></p>
+          <div class="picker">
+            <label for="picker-filter">Find a photo to add</label>
+            <input
+              id="picker-filter"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Type part of the id"
+              aria-controls="picker"
+            />
+            <p id="picker-status" class="hint" role="status"></p>
+            <ul id="picker" class="media-list picker-list"></ul>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="imageAlt">Photo description (alt text)</label>
+          <input
+            id="imageAlt"
+            type="text"
+            autocomplete="off"
+            maxlength="150"
+            aria-describedby="alt-hint"
+          />
+          <p id="alt-hint" class="hint">
+            Optional, up to 150 characters. Default: the product name.
+          </p>
+          <p class="row-error" data-error-for="imageAlt" role="alert"></p>
+        </div>
+
+        <div class="checks">
+          <div>
+            <label class="check"
+              ><input id="featured" type="checkbox" /> Show on the home page</label
+            >
+            <p class="row-error" data-error-for="featured" role="alert"></p>
+          </div>
+          <div>
+            <label class="check"><input id="available" type="checkbox" checked /> Available</label>
+            <p class="hint">Unticked hides the product everywhere.</p>
+            <p class="row-error" data-error-for="available" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="numbers">
+          <div class="field">
+            <label for="order">Order</label>
+            <input id="order" type="number" step="1" aria-describedby="order-hint" />
+            <p id="order-hint" class="hint">Small numbers come first. Default 100.</p>
+            <p class="row-error" data-error-for="order" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="popularity">Popularity (0 to 100)</label>
+            <input id="popularity" type="number" min="0" max="100" step="1" />
+            <p class="row-error" data-error-for="popularity" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="added">Added</label>
+            <input id="added" type="date" />
+            <p class="row-error" data-error-for="added" role="alert"></p>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Features</legend>
+          <p class="hint">Short lines shown as a bullet list.</p>
+          <ul id="features" class="rows"></ul>
+          <button id="add-feature" type="button" class="secondary small">Add feature</button>
+          <p class="row-error" data-error-for="features" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Videos</legend>
+          <ul id="videos" class="rows"></ul>
+          <button id="add-video" type="button" class="secondary small">Add video</button>
+          <p id="videos-note" class="hint" hidden>
+            No videos in media.json yet. Upload one with the media tool first.
+          </p>
+          <p class="row-error" data-error-for="videos" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Options</legend>
+          <p class="hint">
+            Choices that change the price. For &ldquo;Pick one&rdquo;, the first choice is the
+            default. Up to 6 groups, 12 choices each.
+          </p>
+          <ul id="options" class="rows"></ul>
+          <button id="add-group" type="button" class="secondary small">Add option group</button>
+          <p class="row-error" data-error-for="options" role="alert"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="body">Description</label>
+          <textarea id="body" rows="10" aria-describedby="body-hint"></textarea>
+          <p id="body-hint" class="hint">
+            Markdown. Leave an empty line between paragraphs. A link looks like
+            <code>[text](https://example.com)</code>.
+          </p>
+          <p class="row-error" data-error-for="body" role="alert"></p>
+        </div>
+
+        <div class="actions">
+          <button id="submit" type="submit">Create product</button>
+          <button id="clear" type="button" class="secondary">New product</button>
+        </div>
+        <p id="message" class="message" role="status"></p>
+      </form>
+
+      <section aria-labelledby="list-title">
+        <h2 id="list-title">Products</h2>
+        <p id="list-status" class="hint" role="status">Loading...</p>
+        <ul id="list" class="list"></ul>
+      </section>
+    </main>
+    <script type="module" src="/__product-tool/app.js"></script>
+  </body>
+</html>

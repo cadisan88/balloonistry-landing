@@ -21,25 +21,6 @@ export const ALLOWED_EXTENSIONS = [
   'webm',
 ] as const;
 
-const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-
-/** True when the connection comes from this computer. */
-export function isLoopback(address: string | undefined): boolean {
-  return address !== undefined && LOOPBACK.has(address);
-}
-
-const HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/;
-
-/** The Host header must be a loopback name (a DNS rebinding site sends its own name). */
-export function isAllowedHost(host: string | undefined): boolean {
-  return host !== undefined && HOST.test(host);
-}
-
-/** The Origin header must be this same page origin. A missing Origin is not allowed. */
-export function isSameOrigin(origin: string | undefined, host: string | undefined): boolean {
-  return origin !== undefined && host !== undefined && origin === `http://${host}`;
-}
-
 /** Lowercase extension without the dot, or '' when none. */
 export function extensionOf(name: string): string {
   return extname(name).slice(1).toLowerCase();
@@ -101,23 +82,6 @@ export async function checkPath(path: string, fs: StatFs): Promise<string | unde
 /** The manifest text as a list, newest (last array element) first. Throws on a bad manifest. */
 export function reversedManifest(text: string): MediaEntryData[] {
   return mediaManifest.parse(JSON.parse(text)).reverse();
-}
-
-export interface RequestInfo {
-  remoteAddress: string | undefined;
-  host: string | undefined;
-  origin: string | undefined;
-  method: string | undefined;
-}
-
-/** Returns an error message when the request must be refused, otherwise undefined. */
-export function checkRequest(info: RequestInfo): string | undefined {
-  if (!isLoopback(info.remoteAddress)) return 'Only this computer may use the media tool.';
-  if (!isAllowedHost(info.host)) return 'Unexpected Host header.';
-  if (info.method === 'POST' && !isSameOrigin(info.origin, info.host)) {
-    return 'Unexpected Origin header.';
-  }
-  return undefined;
 }
 
 /** Body of POST /api/browse: no fields. */
@@ -299,11 +263,6 @@ export function tidyWranglerError(output: string): string {
 
 // ---------------------------------------------------------------------------
 // GET /api/preview
-
-/** Only a request made by a page of this same origin may read a file for a preview. */
-export function isSameOriginFetch(secFetchSite: string | undefined): boolean {
-  return secFetchSite === 'same-origin';
-}
 
 export const VIDEO_CONTENT_TYPES = { mp4: 'video/mp4', webm: 'video/webm' } as const;
 

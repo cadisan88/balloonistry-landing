@@ -21,6 +21,8 @@ Videos never get a thumbnail. Previews of files on your disk are served only to 
 
 It uploads to the real R2 bucket unless you tick "Local only". It exists only under `npm run dev`: it is not part of the build, and it refuses requests that do not come from your own computer. Code: `integrations/media-tool/`.
 
+After the upload, add the photos to a product with the product form at http://localhost:4321/__product-tool (`integrations/product-tool/`; see CONTENT_GUIDE.md section 4).
+
 ## Before you start
 
 - Node.js 26 (`fnm use` in the project folder).

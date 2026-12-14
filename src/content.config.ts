@@ -9,8 +9,7 @@ import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { FAQ_GROUPS } from './lib/faq';
 import { mediaEntry } from './lib/media-manifest';
-
-export const PRODUCT_TAGS = ['new', 'best-seller'] as const;
+import { productSchema } from './lib/product-schema';
 
 const CATEGORIES_DIR = './src/content/categories';
 
@@ -67,49 +66,10 @@ const categories = defineCollection({
   }),
 });
 
-const optionChoice = z.object({
-  label: z.string().min(1).max(60),
-  /** Added to the base price. */
-  price: z.number().nonnegative().default(0),
-});
-
-const optionGroup = z.object({
-  name: z.string().min(1).max(40),
-  /** single = radio (first choice is the default), multiple = checkboxes. */
-  type: z.enum(['single', 'multiple']),
-  choices: z.array(optionChoice).min(1).max(12),
-});
-
 const products = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/products' }),
-  schema: z.object({
-    name: z.string().min(1).max(80),
-    /** Shown as "From $X". Missing = "Request a quote". */
-    price: z.number().positive().optional(),
-    categories: z.array(categoryReference).min(1),
-    tags: z.array(z.enum(PRODUCT_TAGS)).default([]),
-    /** Media ids of photos. The first image is the main photo. */
-    images: z.array(mediaReference).min(1),
-    /** Default: the product name. */
-    imageAlt: z.string().max(150).optional(),
-    /** Shown on the home page. */
-    featured: z.boolean().default(false),
-    /** false = hidden everywhere. */
-    available: z.boolean().default(true),
-    order: z.number().int().default(100),
-    /** 0-100, higher = more popular. Used by "Most popular". */
-    popularity: z.number().int().min(0).max(100).default(0),
-    /** Date the product was added. Used by "Newest". Missing sorts last. */
-    added: z.coerce.date().optional(),
-    /** Bullet list in the Features section. */
-    features: z.array(z.string().min(1)).default([]),
-    /** Optional videos: a media id and an optional poster photo (a media id). */
-    videos: z
-      .array(z.object({ media: mediaReference, poster: mediaReference.optional() }))
-      .default([]),
-    /** Variations that change the price. */
-    options: z.array(optionGroup).max(6).default([]),
-  }),
+  // The fields are in src/lib/product-schema.ts (shared with the local product tool).
+  schema: productSchema(categoryReference, mediaReference),
 });
 
 const faq = defineCollection({

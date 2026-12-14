@@ -14,14 +14,21 @@ import { promisify } from 'node:util';
 import type { AstroIntegration } from 'astro';
 import sharp from 'sharp';
 import {
+  checkRequest,
+  contentType,
+  headerValue,
+  isSameOriginFetch,
+  readJson,
+  send,
+  sendError,
+} from '../shared/http.ts';
+import {
   browseBodySchema,
   browseCommand,
   buildArgv,
   checkPath,
-  checkRequest,
   fetchBodySchema,
   findEntry,
-  isSameOriginFetch,
   mediaListResponse,
   parseBrowseOutput,
   parseMediaBinding,
@@ -54,30 +61,6 @@ const wranglerBin = join(root, 'node_modules/wrangler/bin/wrangler.js');
 let busy = false;
 let browsing = false;
 let fetching = false;
-
-function send(res: ServerResponse, status: number, type: string, body: string): void {
-  res.writeHead(status, {
-    'content-type': type,
-    'cache-control': 'no-store',
-    'x-content-type-options': 'nosniff',
-  });
-  res.end(body);
-}
-
-function sendError(res: ServerResponse, status: number, message: string): void {
-  send(res, status, 'application/json; charset=utf-8', JSON.stringify({ error: message }));
-}
-
-async function readJson(req: IncomingMessage, limit = 64 * 1024): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > limit) throw new Error('The request body is too large.');
-    chunks.push(chunk);
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown;
-}
 
 /** Runs the media script and streams its output. Always ends the response. */
 function runJob(res: ServerResponse, file: string, options: AddOptions): void {
@@ -327,14 +310,6 @@ async function handlePreview(req: IncomingMessage, res: ServerResponse, url: URL
   stream.on('error', () => res.destroy());
   res.on('close', () => stream.destroy());
   stream.pipe(res);
-}
-
-function headerValue(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-function contentType(req: IncomingMessage): string | undefined {
-  return (req.headers['content-type'] ?? '').split(';')[0]?.trim();
 }
 
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
