@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
+import mediaTool from './integrations/media-tool/index.ts';
 
 // Canonical host. The apex (balloonistry.ca) redirects to www.
 const SITE_URL = 'https://www.balloonistry.ca';
@@ -35,6 +36,8 @@ export default defineConfig({
       },
     },
   },
+  // Local upload page at /__media-tool. Only runs in `astro dev`, never in the build.
+  integrations: [mediaTool()],
   adapter: cloudflare({
     // Transform images at build time (prerendered pages). No runtime image cost.
     imageService: 'compile',

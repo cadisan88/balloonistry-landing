@@ -111,7 +111,9 @@ npm run media -- add C:\photos\hot-air-balloon-1.jpg products/hot-air-balloon-1
 3. Wait until it prints "Done". It made all the sizes, uploaded them, and added the id to `src/content/media.json`.
 4. Commit `src/content/media.json` together with the product file.
 
-The id is lowercase letters, digits, dashes and one or more slashes, like `products/hot-air-balloon-1`. To replace a photo that has an id already, add `--force`. For a video (`.mp4` or `.webm`) use the same command.
+The id is lowercase letters, digits, dashes and one or more slashes, like `products/hot-air-balloon-1`. Start it with one of `products/`, `events/`, `corporate/`, `testimonials/`, `heroes/` or `categories/`. To replace a photo that has an id already, add `--force`. For a video (`.mp4` or `.webm`) use the same command.
+
+Prefer a form? With `npm run dev` running, open http://localhost:4321/__media-tool (local only). Its Browse... button opens the file dialog of the computer that runs `npm run dev`.
 
 All options, examples and error messages are in [MEDIA.md](MEDIA.md).
 

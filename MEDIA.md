@@ -6,6 +6,21 @@ Content photos and videos (products, galleries, testimonials, heroes, category t
 
 Code: `scripts/media.ts` (the steps) and `scripts/media-plan.ts` (widths, file names, argument parsing).
 
+## Upload from the browser (local only)
+
+While `npm run dev` runs, open http://localhost:4321/__media-tool. The page has a form for the file, the folder, the name and the options. The id is `<folder>/<name>`; the page shows it. Click **Browse...** to choose the file: it opens the system file dialog on the computer that runs `npm run dev` (browsers never reveal a file's full path, so the dev server opens the dialog itself). Or paste the full path. A **Clear** button resets the form (folder `products`, empty name). It shows the exact command, runs `npm run media` for you and prints the progress. Below the form is the list of the 50 newest entries in `media.json` ("Showing 50 of N"), with an "Update" button that picks the folder, fills the name and ticks Replace.
+
+**Preview.** Next to the File path field a 160 px box shows the file you picked or pasted (a photo as a small WebP, a video with controls). After "Update" it shows the current version of that entry instead ("Current: <id>"), until you enter a path. Clear resets it.
+
+**Thumbnails depend on `wrangler.jsonc`.** The page reads `"remote"` of the `MEDIA` binding on every request (missing means false):
+
+- `remote` is false (the default): thumbnails of photos load by themselves from the local R2 copy (`.wrangler`). A photo that is not in the local copy shows "Not in the local copy" and a **Download from R2** button. Nothing is downloaded until you click it. It copies that one 160 px thumbnail from the real bucket (read only) into the local copy. The same button appears in the preview after "Update".
+- `remote` is true: the binding uses the real bucket, so nothing loads by itself. Click "Show thumbnail" (or "Show current version" in the preview). There is no download button, because there is no local copy to fill.
+
+Videos never get a thumbnail. Previews of files on your disk are served only to this page (the server requires `Sec-Fetch-Site: same-origin`, a loopback address and a local Host header).
+
+It uploads to the real R2 bucket unless you tick "Local only". It exists only under `npm run dev`: it is not part of the build, and it refuses requests that do not come from your own computer. Code: `integrations/media-tool/`.
+
 ## Before you start
 
 - Node.js 26 (`fnm use` in the project folder).
@@ -31,7 +46,7 @@ The `--` is needed: it passes the rest to the script, not to npm.
 ### Ids
 
 - Lowercase letters, digits, `-` and `/`. For example `products/hot-air-balloon-1`, `events/arch-02`, `heroes/home`.
-- Start the id with the kind of content: `products/`, `events/`, `testimonials/`, `heroes/`, `categories/`.
+- Start the id with the kind of content: `products/`, `events/`, `corporate/`, `testimonials/`, `heroes/`, `categories/`.
 - The id is not the file name. Pick it yourself.
 
 ## Examples
@@ -71,7 +86,7 @@ Get-ChildItem .\photos\*.jpg | ForEach-Object { npm run media -- add $_.FullName
    - makes a 1200 × 1200 JPEG (quality 80, cropped to fill) for link previews, unless `--no-og`.
 4. **Videos** (`.mp4`, `.webm`): uploaded as they are. Compress them first.
 5. Uploads every file to the local R2 simulation, then to the real bucket (unless `--local-only`). It prints `[n/total]` for each file.
-6. Adds or replaces the entry in `src/content/media.json`. This happens only after every upload worked.
+6. Adds the entry at the end of `src/content/media.json` (a replaced entry moves to the end), so the file is in upload order. This happens only after every upload worked.
 7. Prints `Done: <id> (hash <hash>, <n> files).`
 
 ### File names in R2
