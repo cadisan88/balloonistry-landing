@@ -38,7 +38,7 @@ interface Props {
 }
 
 const { product } = Astro.props;
-const { name, price, tags, images, imageAlt, videos, options, features } = product.data;
+const { name, price, tags, images, videos, options, features } = product.data;
 const { Content } = await render(product);
 const [categories, related, info] = await Promise.all([
   getCategoriesOf(product),
@@ -49,8 +49,8 @@ const productRef = { id: product.id, name };
 const ORDER_FORM_ID = 'order-form';
 
 // Search and share data. The owner's description is used once it is no longer a TODO.
-const [mainRef] = images;
-const mainImage = mainRef ? await getImageMedia(mainRef) : undefined;
+const [main] = images;
+const mainImage = main ? await getImageMedia(main.image) : undefined;
 const firstParagraph = (product.body ?? '')
   .trim()
   .split(/\n\s*\n/)[0]
@@ -101,7 +101,7 @@ const jsonLd = [
   description={description}
   pageType="product"
   image={shareImage}
-  imageAlt={imageAlt ?? name}
+  imageAlt={main?.alt ?? name}
   ogType="product"
   jsonLd={jsonLd}
   product={productRef}
@@ -118,7 +118,7 @@ const jsonLd = [
     data-price={price}
     data-categories={categories.map((category) => category.id).join(',')}
   >
-    <ProductMedia productId={product.id} alt={imageAlt ?? name} images={images} videos={videos} />
+    <ProductMedia productId={product.id} name={name} images={images} videos={videos} />
 
     <div class="product__info">
       <ProductTags tags={tags} addons={options.length > 0} />

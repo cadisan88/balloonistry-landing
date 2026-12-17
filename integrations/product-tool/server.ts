@@ -291,7 +291,6 @@ export const KNOWN_KEYS = [
   'categories',
   'tags',
   'images',
-  'imageAlt',
   'featured',
   'available',
   'order',
@@ -304,7 +303,8 @@ export const KNOWN_KEYS = [
 
 /** The keys of an existing file that the form does not know. */
 export function unknownKeys(data: Record<string, unknown>): Record<string, unknown> {
-  const known = new Set<string>(KNOWN_KEYS);
+  // `imageAlt` is the old single alt text: the page moves it into images[0].alt, so it is not kept
+  const known = new Set<string>([...KNOWN_KEYS, 'imageAlt']);
   return Object.fromEntries(Object.entries(data).filter(([key]) => !known.has(key)));
 }
 
@@ -321,9 +321,10 @@ export function serializeProduct(
   if (input.price !== undefined) out['price'] = input.price;
   out['categories'] = input.categories;
   if (input.tags.length > 0) out['tags'] = input.tags;
-  out['images'] = input.images;
-  if (input.imageAlt !== undefined && input.imageAlt.trim() !== '')
-    out['imageAlt'] = input.imageAlt;
+  // A plain id when the photo has no alt text, else `{ id, alt }`
+  out['images'] = input.images.map((photo) =>
+    photo.alt === undefined ? photo.image : { id: photo.image, alt: photo.alt },
+  );
   if (input.featured) out['featured'] = true;
   if (!input.available) out['available'] = false;
   out['order'] = input.order;

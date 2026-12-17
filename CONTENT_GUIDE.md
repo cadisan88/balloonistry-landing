@@ -170,17 +170,27 @@ The tool only exists while `npm run dev` runs, only answers your own computer, a
 
 ### What each line means
 
-| Line         | Must I write it? | What it does                                                                                                                         |
-| ------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`       | Yes              | The product name.                                                                                                                    |
-| `price`      | No               | The website shows "From $65". Without a price, it shows "Request a quote".                                                           |
-| `categories` | Yes              | One or more category file names, in `[ ]`, with commas. The first one is the main category.                                          |
-| `tags`       | No               | `[new]`, `[best-seller]`, or both: `[new, best-seller]`.                                                                             |
-| `images`     | Yes              | One or more photos. The first photo is the main photo.                                                                               |
-| `imageAlt`   | No               | A short text that describes the main photo, for people who cannot see it. Example: `imageAlt: Pink heart balloons with gold ribbon`. |
-| `featured`   | No               | `true` shows the product on the home page. The home page shows up to 8.                                                              |
-| `available`  | No               | `false` hides the product everywhere.                                                                                                |
-| `order`      | No               | A number for the order in lists. Small numbers come first. Products with the same number are sorted by name.                         |
+| Line         | Must I write it? | What it does                                                                                                 |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `name`       | Yes              | The product name.                                                                                            |
+| `price`      | No               | The website shows "From $65". Without a price, it shows "Request a quote".                                   |
+| `categories` | Yes              | One or more category file names, in `[ ]`, with commas. The first one is the main category.                  |
+| `tags`       | No               | `[new]`, `[best-seller]`, or both: `[new, best-seller]`.                                                     |
+| `images`     | Yes              | One or more photos. The first photo is the main photo. Each photo can have its own alt text (see below).     |
+| `featured`   | No               | `true` shows the product on the home page. The home page shows up to 8.                                      |
+| `available`  | No               | `false` hides the product everywhere.                                                                        |
+| `order`      | No               | A number for the order in lists. Small numbers come first. Products with the same number are sorted by name. |
+
+**Alt text per photo.** Alt text is a short description for people who cannot see the photo. Each entry of `images` is either just the media id, or an `id` with an `alt` (1 to 150 characters). You can mix both forms:
+
+```yaml
+images:
+  - id: products/centerpiece-01
+    alt: Gold birthday bubble balloon with flowers
+  - products/centerpiece-02
+```
+
+Without `alt`, the main photo uses the product name and photo 2 and later use "Product name, photo 2". Good alt text says what the photo shows ("Pink heart balloons with gold ribbon"), not "photo of". The same media file can have different alt text in different products. In the product tool, each selected photo has an **Alt text** field.
 
 The category names must be the **file names** in `src/content/categories`, without `.json`. For example `balloon-bouquets`, not `Balloon Bouquets`. A wrong name stops the build with the error "Unknown category".
 

@@ -6,28 +6,29 @@
  */
 import type { MediaRef } from '../lib/content';
 import { getImageMedia, getVideoMedia } from '../lib/content';
+import { photoAlt } from '../lib/catalog';
 import { imageUrl, videoUrl } from '../lib/media-keys';
 import Icon from './Icon.astro';
 import MediaPicture from './MediaPicture.astro';
 
 interface Props {
   productId: string;
-  /** Describes the product. Photo 2 and later add "photo N". */
-  alt: string;
-  /** References to photos of the media collection. */
-  images: MediaRef[];
+  /** The product name. Used for photos without their own alt text, and for the videos. */
+  name: string;
+  /** Photos of the media collection, with an optional alt text each. */
+  images: { image: MediaRef; alt?: string | undefined }[];
   videos?: { media: MediaRef; poster?: MediaRef | undefined }[];
 }
 
-const { productId, alt, images, videos = [] } = Astro.props;
+const { productId, name, images, videos = [] } = Astro.props;
 
 // The lightbox shows a larger image than the stage
 const photos = await Promise.all(
-  images.map(async (ref, index) => {
-    const image = await getImageMedia(ref);
+  images.map(async (entry, index) => {
+    const image = await getImageMedia(entry.image);
     return {
       image,
-      alt: index === 0 ? alt : `${alt}, photo ${index + 1}`,
+      alt: photoAlt(name, images, index),
       full: imageUrl(image.data, 1600),
     };
   }),
@@ -39,7 +40,7 @@ const clips = await Promise.all(
       src: videoUrl((await getVideoMedia(video.media)).data),
       poster,
       posterUrl: poster ? imageUrl(poster.data, 1200) : undefined,
-      alt: `${alt}, video ${index + 1}`,
+      alt: `${name}, video ${index + 1}`,
     };
   }),
 );
