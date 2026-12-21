@@ -3,9 +3,12 @@ name: Plush Balloon Gift
 price: 110
 categories: [gift-balloons, baby-welcome]
 images:
-  - products/plush-ballon-gift-01
-  - products/plush-ballon-gift-02
-  - products/plush-ballon-gift-03
+  - id: products/plush-ballon-gift-01
+    alt: 'Plush balloon gift with a pink teddy bear on a pink, white and mint balloon base, under a personalized clear bubble balloon'
+  - id: products/plush-ballon-gift-02
+    alt: 'Close-up of a fluffy pink teddy bear with a pink bow sitting on a mint balloon with a butterfly decal, part of a plush balloon gift'
+  - id: products/plush-ballon-gift-03
+    alt: 'Personalized bubble balloon with pink and mint feathers, a pink butterfly and a custom name and date in rose gold lettering'
 featured: true
 order: 10
 popularity: 70

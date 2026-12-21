@@ -20,8 +20,8 @@ export const optionGroup = z.object({
   choices: z.array(optionChoice).min(1).max(12),
 });
 
-/** The alt text of one photo (1 to 150 characters). */
-export const ALT_MAX = 150;
+/** The alt text of one photo (1 to 255 characters). */
+export const ALT_MAX = 255;
 
 /** A photo entry: a plain media id, or `{ id, alt? }`. The result is always `{ image, alt? }`. */
 function photoEntry<M extends z.ZodType>(mediaRef: M) {

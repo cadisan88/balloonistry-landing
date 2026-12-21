@@ -4,9 +4,12 @@ price: 80
 categories: [encapsulated, gift-balloons]
 tags: [new]
 images:
-  - products/flower-filled-gift-01
-  - products/flower-filled-gift-02
-  - products/flower-filled-gift-03
+  - id: products/flower-filled-gift-01
+    alt: "Flower-filled bubble balloon gift with white roses and daisies, wrapped in white paper, with a gold crown and 'Beautiful' lettering"
+  - id: products/flower-filled-gift-02
+    alt: 'Side view of a flower balloon bouquet: white flowers inside a clear bubble balloon with a gold crown, wrapped in white paper and ribbon'
+  - id: products/flower-filled-gift-03
+    alt: "Close-up of white roses and daisies inside a clear bubble balloon gift, with gold 'Beautiful' script and a pearl-studded gold crown"
 featured: true
 order: 40
 popularity: 70

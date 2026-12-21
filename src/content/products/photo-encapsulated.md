@@ -3,8 +3,10 @@ name: Photo Encapsulated
 price: 80
 categories: [encapsulated, birthday-balloons, baby-welcome]
 images:
-  - products/photo-encapsulated-01
-  - products/photo-encapsulated-02
+  - id: products/photo-encapsulated-01
+    alt: 'Encapsulated bubble balloon with a baby ultrasound photo between crochet bear baby socks and white script lettering, on a black, gold and cream base'
+  - id: products/photo-encapsulated-02
+    alt: 'Pregnancy announcement balloon gift: a clear bubble balloon holding an ultrasound photo, crochet bear baby socks and white tulle on a gold table'
 order: 30
 popularity: 40
 added: 2026-10-01

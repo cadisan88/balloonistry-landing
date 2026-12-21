@@ -181,7 +181,7 @@ The tool only exists while `npm run dev` runs, only answers your own computer, a
 | `available`  | No               | `false` hides the product everywhere.                                                                        |
 | `order`      | No               | A number for the order in lists. Small numbers come first. Products with the same number are sorted by name. |
 
-**Alt text per photo.** Alt text is a short description for people who cannot see the photo. Each entry of `images` is either just the media id, or an `id` with an `alt` (1 to 150 characters). You can mix both forms:
+**Alt text per photo.** Alt text is a short description for people who cannot see the photo. Each entry of `images` is either just the media id, or an `id` with an `alt` (1 to 255 characters). You can mix both forms:
 
 ```yaml
 images:

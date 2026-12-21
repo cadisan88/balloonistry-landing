@@ -4,10 +4,14 @@ price: 120
 categories: [gift-balloons, gender-reveal]
 tags: [new]
 images:
-  - products/pop-me-balloon-04
-  - products/pop-me-balloon-01
-  - products/pop-me-balloon-02
-  - products/pop-me-balloon-03
+  - id: products/pop-me-balloon-04
+    alt: "Gender reveal pop balloon in nude pink with 'Boy or Girl' in gold script, set in a white gift box with white tulle"
+  - id: products/pop-me-balloon-01
+    alt: "Black gender reveal pop balloon with 'He or She' in white script, pink and blue ribbons and flowers, in a black gift box"
+  - id: products/pop-me-balloon-02
+    alt: "Close-up of a black gender reveal balloon with pink and blue ribbons and a small 'pop me' label on top"
+  - id: products/pop-me-balloon-03
+    alt: 'Hand holding the pink and blue striped popping stick, with pink and blue pom-poms, that comes with the gender reveal balloon'
 featured: true
 order: 20
 popularity: 70
