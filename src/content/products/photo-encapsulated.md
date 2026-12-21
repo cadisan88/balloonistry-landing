@@ -13,7 +13,8 @@ added: 2026-10-01
 features:
   - Customizable 20" clear bubble balloon
   - Suspended photos and keepsakes inside
-  - Choice of balloon bPersonalized colors and messagease or decorative gift box
+  - Choice of balloon base or decorative gift box
+  - Personalized colors and message
   - Perfect for baby reveals, proposals, birthdays, anniversaries, graduations, memorials, and special occasions
 ---
 
