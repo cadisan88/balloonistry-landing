@@ -401,8 +401,8 @@ function renderTags() {
 /** @param {number} index @param {string} name */
 function altHint(index, name) {
   return index === 0
-    ? 'Optional, up to 150 characters. Default: the product name.'
-    : `Optional, up to 150 characters. Default: ${name}, photo ${index + 1}.`;
+    ? 'Optional, up to 255 characters. Default: the product name.'
+    : `Optional, up to 255 characters. Default: ${name}, photo ${index + 1}.`;
 }
 
 function renderImages() {
@@ -420,7 +420,7 @@ function renderImages() {
         id: altId,
         type: 'text',
         autocomplete: 'off',
-        maxlength: '150',
+        maxlength: '255',
         value: photo.alt,
         'aria-describedby': hintId,
         oninput: (/** @type {Event} */ event) => {

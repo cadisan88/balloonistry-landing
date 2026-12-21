@@ -359,10 +359,10 @@ describe('validation', () => {
     expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: '   ' }] })).toEqual([
       'images.0.alt',
     ]);
-    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(151) }] })).toEqual([
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(256) }] })).toEqual([
       'images.0.alt',
     ]);
-    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(150) }] })).toEqual([]);
+    expect(paths({ ...raw, images: [{ id: 'products/a-1', alt: 'x'.repeat(255) }] })).toEqual([]);
     expect(
       paths({ ...raw, images: ['products/a-1', { id: 'products/a-2', atl: 'typo' }] }),
     ).toEqual(['images.1']);
