@@ -259,5 +259,59 @@
     "height": 4032,
     "widths": [160, 320, 480, 720, 960, 1200, 1600],
     "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-01",
+    "hash": "40edbebc",
+    "kind": "image",
+    "width": 3024,
+    "height": 4032,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-02",
+    "hash": "4c5a3af6",
+    "kind": "image",
+    "width": 1980,
+    "height": 3520,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-03",
+    "hash": "01f51132",
+    "kind": "image",
+    "width": 3024,
+    "height": 4032,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-4",
+    "hash": "d15a0c4c",
+    "kind": "image",
+    "width": 3024,
+    "height": 4032,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-05",
+    "hash": "023b62b3",
+    "kind": "image",
+    "width": 3024,
+    "height": 4032,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
+  },
+  {
+    "id": "products/plush-stuffed-gift-06",
+    "hash": "930b304b",
+    "kind": "image",
+    "width": 3024,
+    "height": 4032,
+    "widths": [160, 320, 480, 720, 960, 1200, 1600],
+    "og": true
   }
 ]
