@@ -4,12 +4,18 @@ price: 70
 categories: [gift-balloons, baby-welcome, birthday-balloons]
 tags: [best-seller]
 images:
-  - products/plush-stuffed-gift-05
-  - products/plush-stuffed-gift-03
-  - products/plush-stuffed-gift-06
-  - products/plush-stuffed-gift-01
-  - products/plush-stuffed-gift-4
-  - products/plush-stuffed-gift-02
+  - id: products/plush-stuffed-gift-05
+    alt: "Plush stuffed gift: a white stork plush inside a bubble balloon with gold 'Hello Daddy' lettering, on a white box with a soft blanket"
+  - id: products/plush-stuffed-gift-03
+    alt: 'Baby announcement balloon gift with a stork plush in a clear bubble balloon, a white organza bow and a white and gold box'
+  - id: products/plush-stuffed-gift-06
+    alt: "Close-up of gold 'Hello Daddy' and 'can't wait to meet you' lettering on a bubble balloon with a white stork plush inside"
+  - id: products/plush-stuffed-gift-01
+    alt: "Baby boy welcome gift: a teddy bear plush in a bubble balloon with white 'Bienvenido' lettering, a blue tissue base and a mint ribbon"
+  - id: products/plush-stuffed-gift-4
+    alt: "Birthday plush balloon gift: a teddy bear in a 'Happy Birthday' bubble balloon with a custom name, a pink satin bow and blush tulle"
+  - id: products/plush-stuffed-gift-02
+    alt: 'Teddy bear plush inside a personalized birthday bubble balloon with rose gold name lettering, a pink bow and a pink box'
 featured: true
 order: 70
 popularity: 90

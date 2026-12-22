@@ -4,8 +4,10 @@ price: 50
 categories: [gift-balloons, birthday-balloons, baby-welcome]
 tags: [new]
 images:
-  - products/bubble-gift-box-01
-  - products/bubble-gift-box-02
+  - id: products/bubble-gift-box-01
+    alt: 'Bubble gift box: a clear bubble balloon filled with gold and pink mini balloons, a gold butterfly and white ribbon on a pink tissue gift box'
+  - id: products/bubble-gift-box-02
+    alt: Close-up of a personalized birthday bubble balloon with gold and pink mini balloons, script name lettering, heart flourishes and a gold butterfly
 featured: true
 order: 100
 popularity: 70
