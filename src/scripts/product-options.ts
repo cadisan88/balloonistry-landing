@@ -19,6 +19,7 @@ function setup(root: HTMLElement): void {
   const copyLinks = document.querySelectorAll<HTMLElement>('[data-product-copy]');
   const basePrice = root.dataset.basePrice ? Number(root.dataset.basePrice) : undefined;
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-option-input]')];
+  const stickyPrices = document.querySelectorAll<HTMLElement>('[data-buy-sticky-price]');
 
   const chosen = (): QuoteOption[] =>
     inputs
@@ -38,6 +39,7 @@ function setup(root: HTMLElement): void {
         : basePrice + options.reduce((sum, option) => sum + option.price, 0);
 
     if (priceText) priceText.textContent = formatPrice(unit);
+    for (const copy of stickyPrices) copy.textContent = formatPrice(unit);
 
     if (addButton) {
       addButton.dataset.qty = String(qty);
@@ -73,6 +75,35 @@ function setup(root: HTMLElement): void {
   update();
 }
 
+/**
+ * Shows the sticky name and price once the real price has scrolled up behind the header,
+ * so the price stays in sight while the customer picks options further down.
+ */
+function setupSticky(price: HTMLElement, sticky: HTMLElement): void {
+  // A scroll check, not an IntersectionObserver: a fast fling or a jump can carry the price
+  // from below the screen to above it without ever crossing it, and the observer misses that.
+  let queued = false;
+  const check = () => {
+    queued = false;
+    // The sticky `top` is the header height (taller on wide screens)
+    const headerHeight = parseFloat(getComputedStyle(sticky).top) || 0;
+    sticky.classList.toggle('is-shown', price.getBoundingClientRect().bottom < headerHeight);
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(check);
+  };
+
+  check();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
+}
+
 export function initProductOptions(): void {
   for (const root of document.querySelectorAll<HTMLElement>('[data-buy]')) setup(root);
+
+  const price = document.querySelector<HTMLElement>('[data-buy-price]');
+  const sticky = document.querySelector<HTMLElement>('[data-buy-sticky]');
+  if (price && sticky) setupSticky(price, sticky);
 }
