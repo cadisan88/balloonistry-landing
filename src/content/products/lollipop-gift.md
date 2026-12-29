@@ -6,13 +6,13 @@ images:
   - id: products/lollipop-gift-1
     alt: 'Lollipop gift: a small confetti bubble balloon on a stick above a teddy bear and pink flowers in a pink hatbox'
   - id: products/lollipop-gift-6
-    alt: 'Close-up of a teddy bear plush with pink roses, daisies and lavender under a confetti bubble balloon'
+    alt: Close-up of a teddy bear plush with pink roses, daisies and lavender under a confetti bubble balloon
   - id: products/lollipop-gift-7
-    alt: 'Black bubble balloon lollipop gift above a graduation teddy bear, chocolates and pink flowers in a black hatbox'
+    alt: Black bubble balloon lollipop gift above a graduation teddy bear, chocolates and pink flowers in a black hatbox
   - id: products/lollipop-gift-8
     alt: "'Happy 22nd Birthday' red and blue bubble balloon above a red superhero plush and red roses in a black hatbox"
   - id: products/lollipop-gift-9
-    alt: 'Rose gold confetti bubble balloon with name lettering above a pink bunny plush and flowers in a white hatbox'
+    alt: Rose gold confetti bubble balloon with name lettering above a pink bunny plush and flowers in a white hatbox
 order: 60
 popularity: 40
 added: 2026-10-01
@@ -25,7 +25,7 @@ options:
   - name: Plush
     type: single
     choices:
-      - label: Bunny
+      - label: Teddy
         price: 0
       - label: Custom
         price: 20
