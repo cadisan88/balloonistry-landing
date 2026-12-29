@@ -216,9 +216,31 @@ describe('handleContact: sending', () => {
     expect(logs[0]).toMatch(/^contact: telegram failed/);
   });
 
+  it('sends the full request to Telegram when the email fails, and answers ok', async () => {
+    const { deps, fetchFn, logs } = setup({ sendFails: true, telegram: true });
+    const message = `${'Pink and gold balloons, please. '.repeat(10)}End.`;
+    const result = await call(post(validBody({ message })), deps);
+    expect(result).toEqual({ status: 200, body: { ok: true } });
+    expect(logs).toEqual(['contact: email send failed (E_RATE_LIMIT)']);
+    const telegram = fetchFn.mock.calls.find(([url]) => String(url).includes('api.telegram.org'));
+    const text = (JSON.parse(String(telegram?.[1]?.body)) as { text: string }).text;
+    expect(text).toContain('the email failed');
+    expect(text).toContain('ana@example.com');
+    expect(text).toContain(message);
+  });
+
+  it('answers 500 when both the email and the Telegram fallback fail', async () => {
+    const { deps, logs } = setup({ sendFails: true, telegram: true, telegramFails: true });
+    const result = await call(post(validBody()), deps);
+    expect(result).toEqual({ status: 500, body: { ok: false, error: 'send_failed' } });
+    expect(logs).toHaveLength(2);
+    expect(logs[1]).toMatch(/^contact: telegram fallback failed/);
+  });
+
   it('never logs personal data or secrets', async () => {
     const runs = [
       setup({ sendFails: true }),
+      setup({ sendFails: true, telegram: true, telegramFails: true }),
       setup({ telegram: true, telegramFails: true }),
       setup({ turnstileSecret: undefined }),
     ];
