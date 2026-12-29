@@ -21,12 +21,12 @@ order: 70
 popularity: 90
 added: 2026-10-01
 features:
-  - Customizable 20'’ bubble balloon
-  - Plush available in multiple options
-  - Ribbons and accents coordinated to the plush you choose
-  - Decorative base with soft tissue detailing
+  - Customizable 20" bubble balloon.
+  - Plush available in multiple options.
+  - Ribbons and accents coordinated to the plush you choose.
+  - Decorative base with soft tissue detailing.
 options:
-  - name: Color
+  - name: Colour
     type: single
     choices:
       - label: Gold

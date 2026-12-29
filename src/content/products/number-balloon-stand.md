@@ -17,12 +17,12 @@ order: 160
 popularity: 40
 added: 2026-10-01
 features:
-  - Balloon base with a giant foil number topper
-  - Fully customizable colors and decorative accents
-  - Available in multiple heights and styles
-  - Freestanding design for easy placement
-  - Suitable for indoor and outdoor events
-  - Perfect for birthdays, anniversaries, graduations, corporate events, weddings, baby showers, and milestone celebrations
+  - Balloon base with a giant foil number topper.
+  - Fully customizable colours and decorative accents.
+  - Available in multiple heights and styles.
+  - Freestanding design for easy placement.
+  - Suitable for indoor and outdoor events.
+  - Perfect for birthdays, anniversaries, graduations, corporate events, weddings, baby showers, and milestone celebrations.
 options:
   - name: Size
     type: single
@@ -33,6 +33,6 @@ options:
         price: 15
 ---
 
-Celebrate any milestone with a custom balloon stand featuring a balloon base topped with a giant foil number. Each design is personalized with your preferred color palette and decorated with coordinating balloons and accents to match your event theme. Available in multiple heights and styles, these freestanding displays make a stunning statement for entrances, stages, photo areas, or gift tables.
+Celebrate any milestone with a custom balloon stand featuring a balloon base topped with a giant foil number. Each design is personalized with your preferred colour palette and decorated with coordinating balloons and accents to match your event theme. Available in multiple heights and styles, these freestanding displays make a stunning statement for entrances, stages, photo areas, or gift tables.
 
 Number foil bases in Kitchener, Waterloo, Cambridge and Guelph.

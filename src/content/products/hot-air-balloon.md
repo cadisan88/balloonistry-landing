@@ -35,10 +35,10 @@ order: 80
 popularity: 90
 added: 2026-10-01
 features:
-  - Customizable 20" bubble balloon
-  - Mini-Balloon colour matching design
-  - Artificial or natural fresh flowers in multiple color themes (Blue, Pink, Ivory, Lilac, etc.)
-  - Matching ribbons and décor accents
+  - Customizable 20" bubble balloon.
+  - Colour-matched mini balloons.
+  - Artificial or natural fresh flowers in multiple colour themes (blue, pink, ivory, lilac, etc.).
+  - Matching ribbons and décor accents.
 options:
   - name: Flowers Type
     type: single
@@ -63,4 +63,4 @@ options:
         price: 20
 ---
 
-A stylish 20" personalized bubble balloon arrangement, available with many different decor. Each piece features a coordinated base of premium artificial or natural flowers. Perfect for birthdays, anniversaries, baby welcomes, and any celebration. Hot Air Gift balloons in Kitchener, Waterloo, Cambridge and Guelph.
+A stylish 20" personalized bubble balloon arrangement, available in many décor styles. Each piece features a coordinated base of premium artificial or natural flowers. Perfect for birthdays, anniversaries, baby welcomes, and any celebration. Hot Air Balloon gifts in Kitchener, Waterloo, Cambridge and Guelph.

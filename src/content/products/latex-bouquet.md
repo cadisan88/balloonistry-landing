@@ -29,31 +29,31 @@ order: 150
 popularity: 90
 added: 2026-10-01
 features:
-  - Premium-quality latex and metallic 11'' balloons
-  - Customizable color palette to match any theme
-  - Delivered helium-filled and ready to display
+  - Premium-quality latex and metallic 11" balloons.
+  - Customizable colour palette to match any theme.
+  - Delivered helium-filled and ready to display.
   - For best results, we recommend picking up your bouquet on the same day as your event. Helium balloons are delicate and can lose float time overnight, which may affect their appearance the next day.
 options:
   - name: Size
     type: single
     choices:
-      - label: S (6 Balloons)
+      - label: S (6 balloons)
         price: 0
-      - label: M (10 Balloons)
+      - label: M (10 balloons)
         price: 20
-      - label: L (12 Balloons)
+      - label: L (12 balloons)
         price: 30
   - name: Extra Foil (18 in.)
     type: single
     choices:
       - label: No foil
         price: 0
-      - label: 1 Foil (18 in.)
+      - label: 1 foil (18 in.)
         price: 3
-      - label: 2 Foil (18 in.)
+      - label: 2 foils (18 in.)
         price: 6
-      - label: 3 Foil (18 in.)
+      - label: 3 foils (18 in.)
         price: 9
 ---
 
-A stylish balloon bouquet (6,12,18 balloons per request) featuring a curated mix of solid, metallic, and/or confetti-filled 11'' balloons. Designed to complement any celebration, this arrangement adds volume, color, and a touch of elegance to your event décor. Mix with any of our artistic balloons and create a beautiful bundle! Helium balloons in Kitchener, Waterloo, Cambridge and Guelph.
+A stylish balloon bouquet of 6, 10 or 12 balloons, featuring a curated mix of solid, metallic, and/or confetti-filled 11" balloons. Designed to complement any celebration, this arrangement adds volume, colour, and a touch of elegance to your event décor. Mix with any of our artistic balloons and create a beautiful bundle! Helium balloons in Kitchener, Waterloo, Cambridge and Guelph.

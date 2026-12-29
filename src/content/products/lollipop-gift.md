@@ -17,10 +17,10 @@ order: 60
 popularity: 40
 added: 2026-10-01
 features:
-  - Customizable 10’’ bubble balloon
-  - Plush available in multiple options
-  - Ribbons and accents coordinated to the plush and flowers you choose
-  - Multiple long-lasting artificial flowers colors available, or natural fresh flowers upon availability
+  - Customizable 10" bubble balloon.
+  - Plush available in multiple options.
+  - Ribbons and accents coordinated to the plush and flowers you choose.
+  - Multiple long-lasting artificial flower colours available, or natural fresh flowers upon availability.
 options:
   - name: Plush
     type: single
@@ -38,4 +38,4 @@ options:
         price: 25
 ---
 
-A beautiful gift arrangement featuring a bubble balloon held above a premium plush animal nestled in a decorative hatbox. The base is filled with elegant, customizable artificial or natural fresh flowers, making it a perfect, personalized centrepiece.  Gift balloons in Kitchener, Waterloo, Cambridge and Guelph.
+A beautiful gift arrangement featuring a bubble balloon held above a premium plush animal nestled in a decorative hatbox. The base is filled with elegant, customizable artificial or natural fresh flowers, making it a perfect, personalized centrepiece. Gift balloons in Kitchener, Waterloo, Cambridge and Guelph.

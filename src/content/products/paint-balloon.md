@@ -15,11 +15,11 @@ order: 130
 popularity: 40
 added: 2026-10-01
 features:
-  - Customizable 24'’ bubble balloon
-  - Paint colors and tassels can be customized to match your theme
+  - Customizable 24" bubble balloon.
+  - Paint colours and tassels can be customized to match your theme.
   - Available with multi-layer paper tassels or matching ribbon.
   - Painted pattern and intensity may vary slightly due to the handmade process.
-  - For best results, we recommend picking up your bouquet on the same day as your event. Helium balloons are delicate and can lose float time overnight, which may affect their appearance the next day.
+  - For best results, we recommend picking up your balloon on the same day as your event. Helium balloons are delicate and can lose float time overnight, which may affect their appearance the next day.
 ---
 
-A stunning and modern balloon design featuring a hand-painted effect inside a clear bubble balloon. This balloon can be helium-filled and bundled with our latex or foil helium balloon bouquets for an elevated celebration, or air-filled and paired with our gift arrangements or hot air balloon designs. Perfect for birthdays, graduations, milestones, or any occasion that deserves a bold statement.  Custom helium balloons in Kitchener, Waterloo, Cambridge and Guelph.
+A stunning and modern balloon design featuring a hand-painted effect inside a clear bubble balloon. This balloon can be helium-filled and bundled with our latex or foil helium balloon bouquets for an elevated celebration, or air-filled and paired with our gift arrangements or hot air balloon designs. Perfect for birthdays, graduations, milestones, or any occasion that deserves a bold statement. Custom helium balloons in Kitchener, Waterloo, Cambridge and Guelph.
