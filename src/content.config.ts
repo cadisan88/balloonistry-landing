@@ -3,7 +3,7 @@
  * The file name, without the extension, is the entry id and the URL slug.
  * A mistake in a content file (wrong category, missing photo, bad price) fails the build.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
@@ -24,24 +24,32 @@ const categoryReference = reference('categories').refine(
 
 const MEDIA_FILE = './src/content/media.json';
 
-/** Ids in the media manifest, read once. An unreadable file gives an empty list (the media collection reports it). */
-const mediaIds = new Set<string>(
-  (() => {
-    try {
-      const rows: unknown = JSON.parse(readFileSync(MEDIA_FILE, 'utf8'));
-      return Array.isArray(rows) ? rows.map((row: { id?: unknown }) => String(row.id)) : [];
-    } catch {
-      return [];
-    }
-  })(),
-);
+let mediaCache: { mtime: number; ids: Set<string> } | undefined;
+
+/**
+ * Ids in the media manifest. Read again whenever the file changes, so `npm run dev` sees
+ * media added while it runs. An unreadable file gives an empty list (the media collection
+ * reports it).
+ */
+function mediaIds(): Set<string> {
+  try {
+    const mtime = statSync(MEDIA_FILE).mtimeMs;
+    if (mediaCache?.mtime === mtime) return mediaCache.ids;
+    const rows: unknown = JSON.parse(readFileSync(MEDIA_FILE, 'utf8'));
+    const ids = Array.isArray(rows) ? rows.map((row: { id?: unknown }) => String(row.id)) : [];
+    mediaCache = { mtime, ids: new Set(ids) };
+    return mediaCache.ids;
+  } catch {
+    return new Set();
+  }
+}
 
 /**
  * A reference to a photo or video of the media manifest (src/content/media.json).
  * Astro only logs a warning for an unknown reference, so this check makes the build fail.
  */
 const mediaReference = reference('media').refine(
-  (ref) => mediaIds.has(typeof ref === 'string' ? ref : ref.id),
+  (ref) => mediaIds().has(typeof ref === 'string' ? ref : ref.id),
   {
     error: `Unknown media id. Add the file with "npm run media -- add" first (see ${MEDIA_FILE}).`,
   },

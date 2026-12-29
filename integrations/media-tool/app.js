@@ -130,15 +130,82 @@ browse.addEventListener('click', async () => {
       return;
     }
     if (typeof body.path !== 'string') return; // cancelled
-    pathInput.value = body.path;
-    suggestId();
-    updateExisting();
-    clearTimeout(previewTimer);
-    refreshPreview();
+    usePath(body.path);
   } catch (error) {
     say(`Request failed: ${error instanceof Error ? error.message : 'unknown error'}`, 'error');
   } finally {
     browse.disabled = false;
+  }
+});
+
+/** Uses a path that came from Browse or a drop, as if it was typed. */
+function usePath(/** @type {string} */ path) {
+  pathInput.value = path;
+  suggestId();
+  updateExisting();
+  clearTimeout(previewTimer);
+  refreshPreview();
+}
+
+// Drag and drop: browsers hide where a dropped file lives, so the file is sent to the dev
+// server, which saves it in a temporary folder and answers with that path.
+const drop = byId('drop');
+let dragDepth = 0;
+
+/** @param {DragEvent} event */
+function hasFiles(event) {
+  return event.dataTransfer?.types.includes('Files') ?? false;
+}
+
+window.addEventListener('dragenter', (event) => {
+  if (!hasFiles(event)) return;
+  dragDepth++;
+  drop.dataset.state = 'over';
+});
+window.addEventListener('dragleave', (event) => {
+  if (!hasFiles(event)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) delete drop.dataset.state;
+});
+window.addEventListener('dragover', (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = running ? 'none' : 'copy';
+});
+window.addEventListener('drop', async (event) => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  delete drop.dataset.state;
+  if (running) return;
+  const files = event.dataTransfer?.files;
+  const file = files?.[0];
+  if (!file) return;
+  if (files.length > 1) say('Drop one file at a time. The first one is used.', 'error');
+  else say('', '');
+  drop.dataset.state = 'busy';
+  drop.textContent = `Reading ${file.name}...`;
+  try {
+    const response = await fetch(`${BASE}/api/drop`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name),
+      },
+      body: file,
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || typeof body.path !== 'string') {
+      say(body.error ?? `Request failed (${response.status}).`, 'error');
+      return;
+    }
+    // The temporary copy keeps the original file name, so the suggested name still fits.
+    usePath(body.path);
+  } catch (error) {
+    say(`Request failed: ${error instanceof Error ? error.message : 'unknown error'}`, 'error');
+  } finally {
+    delete drop.dataset.state;
+    drop.textContent = 'Drop a photo or video here';
   }
 });
 
@@ -461,7 +528,7 @@ form.addEventListener('submit', async (event) => {
   if (running) return;
   const path = pathInput.value.trim();
   const id = fullId();
-  if (!path) return say('Click Browse... or paste a file path.', 'error');
+  if (!path) return say('Drop a file, click Browse... or paste a file path.', 'error');
   if (!NAME_PATTERN.test(idInput.value.trim()) || !MEDIA_ID.test(id))
     return say('The name is not valid.', 'error');
 
