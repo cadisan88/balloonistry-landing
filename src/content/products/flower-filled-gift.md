@@ -15,13 +15,13 @@ order: 40
 popularity: 70
 added: 2026-11-15
 features:
-  - Customizable 20’’ bubble balloon
-  - Ribbons and accents coordinated flowers you choose
-  - Multiple long-lasting artificial flowers colors available
+  - Customizable 20" bubble balloon.
+  - Ribbons and accents coordinated to the flowers you choose.
+  - Multiple long-lasting artificial flower colours available.
   - Flower arrangement shape may vary slightly.
   - Prices listed do not include taxes.
 options:
-  - name: Flower Color
+  - name: Flower Colour
     type: single
     choices:
       - label: Red

@@ -6,6 +6,7 @@ import {
   browseCommand,
   buildArgv,
   checkPath,
+  dropFileName,
   hasAllowedExtension,
   parseBrowseOutput,
   pathBodySchema,
@@ -106,6 +107,21 @@ describe('checkPath', () => {
     expect(await checkPath(abs.replace('.jpg', '.exe'), fs(true))).toBeDefined();
     expect(await checkPath(abs, fs('missing'))).toBeDefined();
     expect(await checkPath(abs, fs(false))).toBeDefined();
+  });
+});
+
+describe('dropFileName', () => {
+  it('keeps a supported file name', () => {
+    expect(dropFileName(encodeURIComponent('Hot air balloon 1.JPG'))).toBe('Hot air balloon 1.JPG');
+  });
+  it('drops folders and characters Windows refuses', () => {
+    expect(dropFileName(encodeURIComponent('..\\..\\evil/a<b>.png'))).toBe('ab.png');
+  });
+  it('rejects missing, bad encoding, hidden and unsupported names', () => {
+    expect(dropFileName(undefined)).toBeUndefined();
+    expect(dropFileName('%E0%A4%A')).toBeUndefined();
+    expect(dropFileName(encodeURIComponent('.jpg'))).toBeUndefined();
+    expect(dropFileName(encodeURIComponent('a.exe'))).toBeUndefined();
   });
 });
 

@@ -61,6 +61,22 @@ input[type='text'] {
   flex: 1;
   min-width: 0;
 }
+.drop {
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  text-align: center;
+  font-size: 0.875rem;
+}
+.drop[data-state='over'] {
+  border-color: var(--color-ink);
+  background: var(--color-lavender-soft);
+}
+.drop[data-state='busy'] {
+  border-style: solid;
+}
 .path-row button {
   margin: 0;
   padding: var(--space-2) var(--space-4);

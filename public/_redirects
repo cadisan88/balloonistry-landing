@@ -37,12 +37,18 @@
 /product-page/lollipop-gift         /products/lollipop-gift/         301
 /product-page/plush-stuffed-gift    /products/plush-stuffed-gift/    301
 /product-page/hot-air-balloon       /products/hot-air-balloon/       301
-/product-page/balloon-centerpiece   /products/balloon-centerpiece/   301
-/product-page/flakes-balloon        /products/flakes-balloon/        301
+/product-page/balloon-centerpiece   /products/balloon-centrepiece/   301
+/product-page/flakes-balloon        /products/flake-balloon/         301
 /product-page/paint-balloon         /products/paint-balloon/         301
 /product-page/cloud-balloon         /products/cloud-balloon/         301
 /product-page/latex-bouquet         /products/latex-bouquet/         301
 /product-page/number-balloon-stand  /products/number-balloon-stand/  301
+
+# Products renamed on the new site (old URLs stay reachable)
+/products/balloon-centerpiece/   /products/balloon-centrepiece/   301
+/products/balloon-centerpiece    /products/balloon-centrepiece/   301
+/products/flakes-balloon/        /products/flake-balloon/         301
+/products/flakes-balloon         /products/flake-balloon/         301
 
 # TODO: products on the old site that do not match a new product yet (see docs/TODO.md).
 # They go to the shop until the owner confirms where they belong.

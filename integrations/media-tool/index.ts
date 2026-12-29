@@ -5,7 +5,7 @@
  */
 import { execFile, spawn } from 'node:child_process';
 import { createReadStream } from 'node:fs';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, join } from 'node:path';
@@ -27,8 +27,10 @@ import {
   browseCommand,
   buildArgv,
   checkPath,
+  dropFileName,
   fetchBodySchema,
   findEntry,
+  MAX_DROP_BYTES,
   mediaListResponse,
   parseBrowseOutput,
   parseMediaBinding,
@@ -172,6 +174,47 @@ async function handleBrowse(req: IncomingMessage, res: ServerResponse): Promise<
       settle(problem ? { status: 400, body: { error: problem } } : { status: 200, body: { path } });
     });
   });
+}
+
+/** The temporary folder of the last dropped file (removed when the next one comes). */
+let dropDir: string | undefined;
+
+/**
+ * Saves a file dropped on the page into a temporary folder and returns its path.
+ * Browsers never tell a page where a dropped file lives, so the bytes are sent instead.
+ */
+async function handleDrop(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  if (busy) return sendError(res, 409, 'An upload is running. Wait for it to finish.');
+  if (contentType(req) !== 'application/octet-stream') {
+    return sendError(res, 415, 'Send application/octet-stream.');
+  }
+  const name = dropFileName(headerValue(req.headers['x-file-name']));
+  if (!name) return sendError(res, 400, 'Unsupported file type or missing file name.');
+  const length = Number(headerValue(req.headers['content-length']) ?? '0');
+  if (length > MAX_DROP_BYTES) return sendError(res, 413, 'The file is larger than 500 MB.');
+
+  if (dropDir) await rm(dropDir, { recursive: true, force: true });
+  const dir = await mkdtemp(join(tmpdir(), 'balloonistry-drop-'));
+  dropDir = dir;
+  const file = join(dir, name);
+  const handle = await open(file, 'w');
+  let size = 0;
+  try {
+    for await (const chunk of req as AsyncIterable<Buffer>) {
+      size += chunk.length;
+      if (size > MAX_DROP_BYTES) throw new Error('too large');
+      await handle.write(chunk);
+    }
+  } catch {
+    await handle.close();
+    await rm(dir, { recursive: true, force: true });
+    if (dropDir === dir) dropDir = undefined;
+    return sendError(res, 413, 'The file is larger than 500 MB or the upload stopped.');
+  }
+  await handle.close();
+  if (size === 0) return sendError(res, 400, 'The file is empty.');
+  console.log('[media-tool] dropped file saved');
+  send(res, 200, 'application/json; charset=utf-8', JSON.stringify({ path: file }));
 }
 
 /** The MEDIA binding of wrangler.jsonc, read on every call (the file may change while dev runs). */
@@ -340,6 +383,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   }
   if (route === 'POST /api/add') return handleAdd(req, res);
   if (route === 'POST /api/browse') return handleBrowse(req, res);
+  if (route === 'POST /api/drop') return handleDrop(req, res);
   if (route === 'POST /api/fetch-thumbnail') return handleFetchThumbnail(req, res);
   if (route === 'GET /api/preview') return handlePreview(req, res, url);
 

@@ -14,16 +14,16 @@ images:
   - id: products/balloon-column-05
     alt: 'Orange and white birthday balloon columns with spiral middles and clear bubble balloon toppers, beside a gold number 3 foil balloon'
   - id: products/balloon-column-06
-    alt: 'White and gold balloon column centerpieces on a reception table, each topped with a clear bubble balloon filled with white heart balloons'
+    alt: 'White and gold balloon column centrepieces on a reception table, each topped with a clear bubble balloon filled with white heart balloons'
 order: 50
 popularity: 40
 added: 2026-10-01
 features:
-  - Fully customizable color palette
-  - Available in multiple heights and designs
-  - Choice of classic, organic, or themed styles
-  - Suitable for indoor and outdoor events
-  - Freestanding design with sturdy base
+  - Fully customizable colour palette.
+  - Available in multiple heights and designs.
+  - Choice of classic, organic, or themed styles.
+  - Suitable for indoor and outdoor events.
+  - Freestanding design with sturdy base.
   - Perfect for birthdays, weddings, baby showers, graduations, corporate events, grand openings, school events, and entrance or hallway décor.
 options:
   - name: Style

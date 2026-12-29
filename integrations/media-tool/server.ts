@@ -84,6 +84,30 @@ export function reversedManifest(text: string): MediaEntryData[] {
   return mediaManifest.parse(JSON.parse(text)).reverse();
 }
 
+/** Largest file POST /api/drop accepts (videos included). */
+export const MAX_DROP_BYTES = 500 * 1024 * 1024;
+
+/**
+ * The file name of a dropped file (the `x-file-name` header, URI encoded), made safe to
+ * save in a temporary folder. Undefined when it is missing, not decodable or not supported.
+ */
+export function dropFileName(header: string | undefined): string | undefined {
+  if (!header) return undefined;
+  let name: string;
+  try {
+    name = decodeURIComponent(header);
+  } catch {
+    return undefined;
+  }
+  const base = (name.split(/[\\/]/).pop() ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f<>:"|?*]/g, '')
+    .trim()
+    .slice(-200);
+  if (!base || base.startsWith('.') || !hasAllowedExtension(base)) return undefined;
+  return base;
+}
+
 /** Body of POST /api/browse: no fields. */
 export const browseBodySchema = z.strictObject({});
 
