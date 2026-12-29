@@ -3,7 +3,14 @@
  * Every user value is escaped in the HTML, and line breaks are removed from header values.
  */
 import { productUrl } from '../channels';
-import { EVENT_TYPE_LABELS, type EventType, type FormType } from './rules';
+import {
+  EVENT_TYPE_LABELS,
+  FULFILLMENT_LABELS,
+  formatLongDate,
+  type EventType,
+  type FormType,
+  type Fulfillment,
+} from './rules';
 import type { ContactRequest } from './validation';
 
 const TIME_ZONE = 'America/Toronto';
@@ -58,11 +65,7 @@ export function formatTorontoDateTime(date: Date): string {
 }
 
 /** "2026-12-12" becomes "Saturday, December 12, 2026". */
-export function formatEventDate(value: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', dateStyle: 'full' }).format(
-    new Date(`${value}T12:00:00Z`),
-  );
-}
+export const formatEventDate = formatLongDate;
 
 export function fullName(request: Pick<ContactRequest, 'firstName' | 'lastName'>): string {
   return stripLineBreaks(`${request.firstName} ${request.lastName}`);
@@ -98,6 +101,15 @@ function rows(request: ContactRequest, options: EmailOptions): Row[] {
   }
   if (request.eventDate)
     list.push({ label: 'Event date', value: formatEventDate(request.eventDate) });
+  if (request.orderDate) {
+    list.push({ label: 'Pickup / delivery date', value: formatLongDate(request.orderDate) });
+  }
+  if (request.fulfillment) {
+    list.push({
+      label: 'Pickup or delivery',
+      value: FULFILLMENT_LABELS[request.fulfillment as Fulfillment],
+    });
+  }
   if (request.eventType) {
     list.push({ label: 'Event type', value: EVENT_TYPE_LABELS[request.eventType as EventType] });
   }

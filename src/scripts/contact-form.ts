@@ -4,8 +4,10 @@
  * The form never stores anything. Nothing here logs what people type.
  */
 import {
+  ORDER_FIELDS,
   QUOTE_FIELDS,
-  REQUIRED_FIELDS,
+  earliestOrderDate,
+  fieldsOf,
   todayInToronto,
   validateField,
   type FieldErrors,
@@ -88,8 +90,7 @@ class ContactFormController {
     this.turnstileBox = root.querySelector<HTMLElement>('[data-turnstile]');
     this.product = root.dataset.product || undefined;
     this.type = (root.dataset.formType as FormType | undefined) ?? 'contact';
-    this.fields =
-      this.type === 'event_quote' ? [...REQUIRED_FIELDS, ...QUOTE_FIELDS] : [...REQUIRED_FIELDS];
+    this.fields = fieldsOf(this.type);
   }
 
   init(): void {
@@ -123,6 +124,9 @@ class ContactFormController {
     // The date picker cannot go before today
     const date = this.form.querySelector<HTMLInputElement>('[data-min-today]');
     if (date) date.min = todayInToronto();
+    // The order date picker starts after the notice period (ORDER_NOTICE_DAYS)
+    const orderDate = this.form.querySelector<HTMLInputElement>('[data-min-order]');
+    if (orderDate) orderDate.min = earliestOrderDate();
 
     this.watchForTurnstile();
   }
@@ -229,7 +233,7 @@ class ContactFormController {
       turnstileToken: token,
     };
     // Optional fields are sent only when they have a value
-    for (const name of ['product', ...QUOTE_FIELDS]) {
+    for (const name of ['product', ...QUOTE_FIELDS, ...ORDER_FIELDS]) {
       const value = this.value(name);
       if (value) body[name] = value;
     }

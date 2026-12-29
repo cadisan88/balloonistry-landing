@@ -2,7 +2,14 @@
  * Optional Telegram alert (docs/ARCHITECTURE.md section 5, "Telegram").
  * Plain text only: no parse mode, so nothing needs escaping.
  */
-import { EVENT_TYPE_LABELS, type EventType, type FormType } from './rules';
+import {
+  EVENT_TYPE_LABELS,
+  FULFILLMENT_LABELS,
+  formatLongDate,
+  type EventType,
+  type FormType,
+  type Fulfillment,
+} from './rules';
 import { fullName } from './email';
 import type { ContactRequest } from './validation';
 
@@ -21,6 +28,10 @@ export function buildTelegramText(request: ContactRequest, productName?: string)
     request.phone,
   ];
   if (request.product) lines.push(`Product: ${productName ?? request.product}`);
+  if (request.orderDate) lines.push(`Date: ${formatLongDate(request.orderDate)}`);
+  if (request.fulfillment) {
+    lines.push(`Pickup or delivery: ${FULFILLMENT_LABELS[request.fulfillment as Fulfillment]}`);
+  }
   if (request.eventType) {
     lines.push(`Event type: ${EVENT_TYPE_LABELS[request.eventType as EventType]}`);
   }

@@ -6,7 +6,8 @@
  * Adding to the list itself is src/scripts/quote.ts, which reads the `data-quote-add` attributes
  * this script keeps up to date before any click (the analytics read the same attributes).
  */
-import { buildProductMessage, whatsappLink } from '../lib/channels';
+import { buildMessage, buildProductMessage, syncMessage, whatsappLink } from '../lib/channels';
+import { FULFILLMENT, type Fulfillment } from '../lib/contact/rules';
 import { formatPrice } from '../lib/price';
 import { clampQty, type QuoteOption } from '../lib/quote';
 
@@ -19,6 +20,20 @@ function setup(root: HTMLElement): void {
   const copyLinks = document.querySelectorAll<HTMLElement>('[data-product-copy]');
   const basePrice = root.dataset.basePrice ? Number(root.dataset.basePrice) : undefined;
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-option-input]')];
+  // The order form further down the page: its message follows the choice too
+  const orderForm = document.querySelector<HTMLFormElement>(
+    '[data-contact-form][data-form-type="order"] form',
+  );
+  const field = (name: string) => orderForm?.elements.namedItem(name);
+  const messageBox = field('message');
+  const dateInput = field('orderDate');
+  const fulfillmentSelect = field('fulfillment');
+  let formMessage = buildMessage(product);
+
+  const chosenFulfillment = (): Fulfillment | undefined => {
+    const value = fulfillmentSelect instanceof HTMLSelectElement ? fulfillmentSelect.value : '';
+    return (FULFILLMENT as readonly string[]).includes(value) ? (value as Fulfillment) : undefined;
+  };
   const stickyPrices = document.querySelectorAll<HTMLElement>('[data-buy-sticky-price]');
 
   const chosen = (): QuoteOption[] =>
@@ -49,13 +64,26 @@ function setup(root: HTMLElement): void {
       else addButton.dataset.unitPrice = String(unit);
     }
 
-    const message = buildProductMessage(product, options, qty);
+    const message = buildProductMessage(product, {
+      options,
+      qty,
+      date: dateInput instanceof HTMLInputElement ? dateInput.value : undefined,
+      fulfillment: chosenFulfillment(),
+    });
     if (ask) ask.href = whatsappLink(message);
+    // Only the lines the page wrote change; what the visitor typed stays
+    if (messageBox instanceof HTMLTextAreaElement) {
+      messageBox.value = syncMessage(messageBox.value, formMessage, message);
+      formMessage = message;
+    }
     // Every product page Instagram button copies the same message as "Ask on WhatsApp"
     for (const link of copyLinks) link.dataset.copyMessage = message;
   };
 
   for (const input of inputs) input.addEventListener('change', update);
+  for (const control of [dateInput, fulfillmentSelect]) {
+    if (control instanceof HTMLElement) control.addEventListener('change', update);
+  }
 
   if (qtyInput) {
     qtyInput.addEventListener('input', update);

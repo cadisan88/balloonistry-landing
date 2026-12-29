@@ -38,6 +38,8 @@ export function contact(overrides: Partial<ContactRequest> = {}): ContactRequest
     turnstileToken: 'token-123',
     eventDate: undefined,
     eventType: undefined,
+    orderDate: undefined,
+    fulfillment: undefined,
     venueCity: undefined,
     ...overrides,
   };

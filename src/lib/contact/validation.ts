@@ -36,6 +36,8 @@ export function contactSchema(today: string) {
     eventDate: optional('eventDate'),
     eventType: optional('eventType'),
     venueCity: optional('venueCity'),
+    orderDate: optional('orderDate'),
+    fulfillment: optional('fulfillment'),
     source: z.string().max(300).regex(PATH_PATTERN, { error: 'Unknown page.' }).optional(),
     company: z.string().max(500).optional(),
     startedAt: z.number(),

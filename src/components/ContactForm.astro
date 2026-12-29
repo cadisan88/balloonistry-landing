@@ -11,6 +11,8 @@ import { buildMessage, channelLinks, type ChannelLocation, type ProductRef } fro
 import {
   EVENT_TYPE_LABELS,
   EVENT_TYPES,
+  FULFILLMENT,
+  FULFILLMENT_LABELS,
   LIMITS,
   type EventType,
   type FormType,
@@ -38,6 +40,7 @@ const {
   eventType: chosenType,
 } = Astro.props;
 const isQuote = type === 'event_quote';
+const isOrder = type === 'order';
 const id = (name: string) => `${idPrefix}-${name}`;
 const describedBy = (name: string) => `${id(name)}-error`;
 const whatsapp = channelLinks(buildMessage(product)).whatsapp;
@@ -141,6 +144,32 @@ const submitLabel = isQuote
             maxlength={LIMITS.venueCityMax}
             aria-describedby={describedBy('venueCity')}
           />
+        </FormField>
+      </div>
+    )}
+
+    {isOrder && (
+      <div class="contact-form__row">
+        <FormField id={id('orderDate')} label="Pickup or delivery date" optional>
+          <input
+            id={id('orderDate')}
+            name="orderDate"
+            type="date"
+            aria-describedby={describedBy('orderDate')}
+            data-min-order
+          />
+        </FormField>
+        <FormField id={id('fulfillment')} label="Pickup or delivery" optional>
+          <select
+            id={id('fulfillment')}
+            name="fulfillment"
+            aria-describedby={describedBy('fulfillment')}
+          >
+            <option value="">Choose one</option>
+            {FULFILLMENT.map((choice) => (
+              <option value={choice}>{FULFILLMENT_LABELS[choice]}</option>
+            ))}
+          </select>
         </FormField>
       </div>
     )}

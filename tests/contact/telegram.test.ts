@@ -31,6 +31,14 @@ describe('buildTelegramText', () => {
   });
 });
 
+describe('buildTelegramText order details', () => {
+  it('shows the date and pickup or delivery for an order', () => {
+    const text = buildTelegramText(contact({ orderDate: '2027-01-09', fulfillment: 'pickup' }));
+    expect(text).toContain('Date: Saturday, January 9, 2027');
+    expect(text).toContain('Pickup or delivery: Pickup');
+  });
+});
+
 describe('sendTelegram', () => {
   it('posts plain text, with no parse mode', async () => {
     const fetchFn = vi.fn<typeof fetch>(async () => new Response('{"ok":true}'));

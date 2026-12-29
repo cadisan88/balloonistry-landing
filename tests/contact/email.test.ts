@@ -98,6 +98,15 @@ describe('buildEmail', () => {
     expect(email.text).not.toContain('Product:');
   });
 
+  it('adds the order date and pickup or delivery', () => {
+    const email = buildEmail(
+      contact({ orderDate: '2027-01-09', fulfillment: 'delivery' }),
+      options,
+    );
+    expect(email.text).toContain('Pickup / delivery date: Saturday, January 9, 2027');
+    expect(email.text).toContain('Pickup or delivery: Delivery');
+  });
+
   it('escapes every user value in the HTML', () => {
     const email = buildEmail(
       contact({
