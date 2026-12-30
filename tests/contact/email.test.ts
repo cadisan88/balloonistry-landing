@@ -98,6 +98,26 @@ describe('buildEmail', () => {
     expect(email.text).not.toContain('Product:');
   });
 
+  it('adds the order date and pickup or delivery', () => {
+    const email = buildEmail(
+      contact({ orderDate: '2027-01-09', fulfillment: 'delivery' }),
+      options,
+    );
+    expect(email.text).toContain('Pickup / delivery date: Saturday, January 9, 2027');
+    expect(email.text).toContain('Pickup or delivery: Delivery');
+  });
+
+  it('keeps the line breaks and the indent of the message in the HTML', () => {
+    const email = buildEmail(
+      contact({ message: 'Hi!\n\n1. Lollipop\n   Plush: <Teddy>' }),
+      options,
+    );
+    expect(email.html).toContain(
+      'Hi!<br>\n<br>\n1. Lollipop<br>\n&nbsp;&nbsp;&nbsp;Plush: &lt;Teddy&gt;',
+    );
+    expect(email.html).not.toContain('white-space:pre-wrap');
+  });
+
   it('escapes every user value in the HTML', () => {
     const email = buildEmail(
       contact({

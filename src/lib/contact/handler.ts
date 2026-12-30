@@ -2,6 +2,8 @@
  * POST /api/contact (docs/ARCHITECTURE.md section 5).
  * Steps, in the order of the contract:
  * method and JSON, size, honeypot and fill time, Zod, Turnstile, email, Telegram.
+ * When the email fails, the whole request goes to Telegram instead (if it is configured),
+ * so an order is never lost because of the email.
  *
  * Privacy: form data is never stored, and logs never contain personal data or secrets.
  * Logs only use the fixed texts below and error codes.
@@ -154,14 +156,35 @@ export async function handleContact(request: Request, deps: ContactDeps): Promis
   // 6. Email
   const productName = contact.product ? await deps.productName(contact.product) : undefined;
   const email = buildEmail(contact, { productName, siteUrl: config.siteUrl, sentAt: now });
+  let emailError: unknown;
   try {
     await deps.sendEmail({ from: config.mailFrom, to: config.mailTo, ...email });
   } catch (error) {
+    emailError = error;
     deps.log(`contact: email send failed (${errorCode(error)})`);
-    return json(500, { ok: false, error: 'send_failed' });
   }
 
-  // 7. Telegram, only when configured. A failure is only logged.
+  // 7a. No email: the full request goes to Telegram. Only if that fails too, the visitor
+  // sees the error (with the phone number and WhatsApp to reach the store).
+  if (emailError !== undefined) {
+    if (!config.telegramToken || !config.telegramChatId) {
+      return json(500, { ok: false, error: 'send_failed' });
+    }
+    try {
+      await sendTelegram(
+        config.telegramToken,
+        config.telegramChatId,
+        buildTelegramText(contact, productName, { full: true }),
+        deps.fetch,
+      );
+      return json(200, { ok: true });
+    } catch (error) {
+      deps.log(`contact: telegram fallback failed (${errorCode(error)})`);
+      return json(500, { ok: false, error: 'send_failed' });
+    }
+  }
+
+  // 7b. The email went out: a short Telegram alert, only when configured. A failure is only logged.
   if (config.telegramToken && config.telegramChatId) {
     try {
       await sendTelegram(

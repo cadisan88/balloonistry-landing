@@ -28,6 +28,20 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   other: 'Other',
 };
 
+/**
+ * Days of notice for a product order: 1 means no orders for the same day (tomorrow is the
+ * earliest pickup or delivery date). Change it here; the date picker and the API both follow it.
+ */
+export const ORDER_NOTICE_DAYS: number = 1;
+
+export const FULFILLMENT = ['pickup', 'delivery'] as const;
+export type Fulfillment = (typeof FULFILLMENT)[number];
+
+export const FULFILLMENT_LABELS: Record<Fulfillment, string> = {
+  pickup: 'Pickup',
+  delivery: 'Delivery',
+};
+
 export const LIMITS = {
   nameMax: 60,
   phoneDigitsMin: 10,
@@ -40,7 +54,17 @@ export const LIMITS = {
 
 export const REQUIRED_FIELDS = ['firstName', 'lastName', 'phone', 'email', 'message'] as const;
 export const QUOTE_FIELDS = ['eventDate', 'eventType', 'venueCity'] as const;
-export type FieldName = (typeof REQUIRED_FIELDS)[number] | (typeof QUOTE_FIELDS)[number];
+/** Optional fields of the product order form. */
+export const ORDER_FIELDS = ['orderDate', 'fulfillment'] as const;
+export type FieldName =
+  (typeof REQUIRED_FIELDS)[number] | (typeof QUOTE_FIELDS)[number] | (typeof ORDER_FIELDS)[number];
+
+/** The fields each form type checks. */
+export function fieldsOf(type: FormType): FieldName[] {
+  if (type === 'event_quote') return [...REQUIRED_FIELDS, ...QUOTE_FIELDS];
+  if (type === 'order') return [...REQUIRED_FIELDS, ...ORDER_FIELDS];
+  return [...REQUIRED_FIELDS];
+}
 
 export type FormValues = Record<FieldName, string>;
 export type FieldErrors = Partial<Record<FieldName, string>>;
@@ -54,6 +78,13 @@ export const ERROR_MESSAGES: Record<FieldName, string> = {
   eventDate: 'Please choose a date that is not in the past.',
   eventType: 'Please choose an event type from the list.',
   venueCity: `Please use ${LIMITS.venueCityMax} characters or less.`,
+  orderDate:
+    ORDER_NOTICE_DAYS === 0
+      ? 'Please choose a date that is not in the past.'
+      : ORDER_NOTICE_DAYS === 1
+        ? 'Please choose tomorrow or a later date.'
+        : `Please choose a date at least ${ORDER_NOTICE_DAYS} days from today.`,
+  fulfillment: 'Please choose pickup or delivery.',
 };
 
 /** Simple and permissive on purpose: one @, no spaces, a dot in the domain. */
@@ -75,6 +106,25 @@ export function todayInToronto(now: Date = new Date()): string {
   }).format(now);
 }
 
+/** A YYYY-MM-DD date moved by a number of days. */
+export function addDays(date: string, days: number): string {
+  const moved = new Date(`${date}T12:00:00Z`);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return moved.toISOString().slice(0, 10);
+}
+
+/** The earliest pickup or delivery date for an order, as YYYY-MM-DD. */
+export function earliestOrderDate(today: string = todayInToronto()): string {
+  return addDays(today, ORDER_NOTICE_DAYS);
+}
+
+/** "2027-01-09" becomes "Saturday, January 9, 2027". */
+export function formatLongDate(value: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', dateStyle: 'full' }).format(
+    new Date(`${value}T12:00:00Z`),
+  );
+}
+
 /** true for a real calendar date in YYYY-MM-DD form. */
 export function isValidDate(value: string): boolean {
   if (!DATE_PATTERN.test(value)) return false;
@@ -88,7 +138,7 @@ function lengthBetween(value: string, min: number, max: number): boolean {
 
 /**
  * Checks one field. Returns the error message, or null when the value is fine.
- * Values are trimmed first. Quote fields are optional: an empty value is fine.
+ * Values are trimmed first. Quote and order fields are optional: an empty value is fine.
  */
 export function validateField(
   name: FieldName,
@@ -113,6 +163,10 @@ export function validateField(
         return value === '' || (EVENT_TYPES as readonly string[]).includes(value);
       case 'venueCity':
         return value.length <= LIMITS.venueCityMax;
+      case 'orderDate':
+        return value === '' || (isValidDate(value) && value >= earliestOrderDate(today));
+      case 'fulfillment':
+        return value === '' || (FULFILLMENT as readonly string[]).includes(value);
     }
   })();
   return ok ? null : ERROR_MESSAGES[name];
@@ -124,8 +178,7 @@ export function validateForm(
   type: FormType,
   today: string = todayInToronto(),
 ): FieldErrors {
-  const fields: FieldName[] =
-    type === 'event_quote' ? [...REQUIRED_FIELDS, ...QUOTE_FIELDS] : [...REQUIRED_FIELDS];
+  const fields = fieldsOf(type);
   const errors: FieldErrors = {};
   for (const field of fields) {
     const error = validateField(field, values[field] ?? '', today);

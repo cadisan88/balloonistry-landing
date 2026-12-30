@@ -4,7 +4,12 @@
 # The "always fails" test secret is 2x0000000000000000000000000000000AA
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
+# Optional Resend API key (https://resend.com/api-keys, "Sending access" only).
+# Set: emails go through Resend. Empty: the Email Routing binding (simulated by wrangler dev).
+RESEND_API_KEY=
+
 # Optional Telegram notification. Leave empty to turn it off.
+# A short alert after each email, or the full request when the email fails.
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
 

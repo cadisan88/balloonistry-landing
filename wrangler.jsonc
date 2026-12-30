@@ -25,10 +25,13 @@
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "balloonistry-web" }],
   "vars": {
     "MAIL_FROM": "website@balloonistry.ca",
+    // Sender used when RESEND_API_KEY is set. Resend's shared address works without a domain;
+    // once balloonistry.ca is verified in Resend, change it to "Balloonistry website <website@balloonistry.ca>".
+    "RESEND_FROM": "Balloonistry website <onboarding@resend.dev>",
     // Origins allowed to POST to /api/contact (comma separated).
     // Add the *.workers.dev preview host here once the Worker exists.
     "ALLOWED_ORIGINS": "https://www.balloonistry.ca,https://balloonistry.ca",
   },
-  // Secrets (never in this file): TURNSTILE_SECRET_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
+  // Secrets (never in this file): TURNSTILE_SECRET_KEY, RESEND_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
   // Local: .dev.vars. Production: wrangler secret put <NAME>.
 }

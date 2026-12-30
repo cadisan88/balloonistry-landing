@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   ERROR_MESSAGES,
+  ORDER_NOTICE_DAYS,
+  addDays,
+  earliestOrderDate,
+  formatLongDate,
   isValidDate,
   phoneDigits,
   todayInToronto,
@@ -20,6 +24,8 @@ const valid: FormValues = {
   eventDate: '',
   eventType: '',
   venueCity: '',
+  orderDate: '',
+  fulfillment: '',
 };
 
 describe('phoneDigits', () => {
@@ -123,6 +129,12 @@ describe('validateForm', () => {
     ]);
   });
 
+  it('checks the order fields only on the order form', () => {
+    const values = { ...valid, orderDate: TODAY, fulfillment: 'drone' };
+    expect(validateForm(values, 'contact', TODAY)).toEqual({});
+    expect(Object.keys(validateForm(values, 'order', TODAY))).toEqual(['orderDate', 'fulfillment']);
+  });
+
   it('checks the quote fields only on the quote form', () => {
     const values = { ...valid, eventDate: '2020-01-01', eventType: 'party' };
     expect(validateForm(values, 'order', TODAY)).toEqual({});
@@ -130,5 +142,35 @@ describe('validateForm', () => {
       'eventDate',
       'eventType',
     ]);
+  });
+});
+
+describe('order dates', () => {
+  it('moves a date by whole days, across months and years', () => {
+    expect(addDays('2026-11-17', 1)).toBe('2026-11-18');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
+  });
+
+  it('starts after the notice period', () => {
+    expect(earliestOrderDate(TODAY)).toBe(addDays(TODAY, ORDER_NOTICE_DAYS));
+  });
+
+  it('refuses a date inside the notice period and accepts the first day after it', () => {
+    const earliest = earliestOrderDate(TODAY);
+    expect(validateField('orderDate', earliest, TODAY)).toBeNull();
+    expect(validateField('orderDate', addDays(earliest, -1), TODAY)).toBe(ERROR_MESSAGES.orderDate);
+    expect(validateField('orderDate', '', TODAY)).toBeNull();
+  });
+
+  it('accepts pickup, delivery or nothing', () => {
+    expect(validateField('fulfillment', 'pickup')).toBeNull();
+    expect(validateField('fulfillment', 'delivery')).toBeNull();
+    expect(validateField('fulfillment', '')).toBeNull();
+    expect(validateField('fulfillment', 'drone')).toBe(ERROR_MESSAGES.fulfillment);
+  });
+
+  it('writes the date in full, without a time zone shift', () => {
+    expect(formatLongDate('2027-01-09')).toBe('Saturday, January 9, 2027');
   });
 });

@@ -3,7 +3,14 @@
  * Every user value is escaped in the HTML, and line breaks are removed from header values.
  */
 import { productUrl } from '../channels';
-import { EVENT_TYPE_LABELS, type EventType, type FormType } from './rules';
+import {
+  EVENT_TYPE_LABELS,
+  FULFILLMENT_LABELS,
+  formatLongDate,
+  type EventType,
+  type FormType,
+  type Fulfillment,
+} from './rules';
 import type { ContactRequest } from './validation';
 
 const TIME_ZONE = 'America/Toronto';
@@ -39,6 +46,20 @@ export function stripLineBreaks(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
+/**
+ * The message as HTML: one <br> per line break, and the spaces at the start of a line kept
+ * (the quote list indents its options). Outlook ignores `white-space: pre-wrap`.
+ */
+export function messageHtml(message: string): string {
+  return message
+    .split(/\r?\n/)
+    .map((line) => {
+      const indent = line.length - line.trimStart().length;
+      return '&nbsp;'.repeat(indent) + escapeHtml(line.trimStart());
+    })
+    .join('<br>\n');
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -58,11 +79,7 @@ export function formatTorontoDateTime(date: Date): string {
 }
 
 /** "2026-12-12" becomes "Saturday, December 12, 2026". */
-export function formatEventDate(value: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC', dateStyle: 'full' }).format(
-    new Date(`${value}T12:00:00Z`),
-  );
-}
+export const formatEventDate = formatLongDate;
 
 export function fullName(request: Pick<ContactRequest, 'firstName' | 'lastName'>): string {
   return stripLineBreaks(`${request.firstName} ${request.lastName}`);
@@ -98,6 +115,15 @@ function rows(request: ContactRequest, options: EmailOptions): Row[] {
   }
   if (request.eventDate)
     list.push({ label: 'Event date', value: formatEventDate(request.eventDate) });
+  if (request.orderDate) {
+    list.push({ label: 'Pickup / delivery date', value: formatLongDate(request.orderDate) });
+  }
+  if (request.fulfillment) {
+    list.push({
+      label: 'Pickup or delivery',
+      value: FULFILLMENT_LABELS[request.fulfillment as Fulfillment],
+    });
+  }
   if (request.eventType) {
     list.push({ label: 'Event type', value: EVENT_TYPE_LABELS[request.eventType as EventType] });
   }
@@ -144,7 +170,7 @@ export function buildEmail(request: ContactRequest, options: EmailOptions): Emai
 <h1 style="font-size:20px;">${escapeHtml(title)}</h1>
 <table role="presentation" style="border-collapse:collapse;">${htmlRows}</table>
 <h2 style="font-size:16px;margin-top:24px;">Message</h2>
-<p style="white-space:pre-wrap;">${escapeHtml(request.message)}</p>
+<p>${messageHtml(request.message)}</p>
 <p style="color:#9b4269;">Reply to this email to answer the customer.</p>
 </body>
 </html>`;

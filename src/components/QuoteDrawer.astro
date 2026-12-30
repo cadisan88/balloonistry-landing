@@ -2,8 +2,10 @@
 /**
  * The quote list drawer. Mount it once, in BaseLayout. Any `[data-quote-open]` opens it.
  * Behaviour: src/scripts/quote-drawer.ts. The list itself: src/scripts/quote.ts.
- * The optional fields stay in the browser: they are never sent anywhere, and never in analytics.
+ * The optional fields stay in the browser: they only leave it inside the message the visitor sends
+ * (a channel or the form), and never go to analytics.
  */
+import ContactForm from './ContactForm.astro';
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { channelLinks } from '../lib/channels';
@@ -80,12 +82,17 @@ const links = channelLinks('');
         <textarea id="quote-message" rows="9" readonly data-drawer-message></textarea>
       </div>
 
+      <div class="drawer__form">
+        <h3 class="drawer__send-title">Send your quote request</h3>
+        <ContactForm type="order" idPrefix="quote-form" location="quote_drawer" quoteList />
+      </div>
+
       <div class="drawer__send">
-        <h3 class="drawer__send-title">Send your list</h3>
+        <h3 class="drawer__send-title">Or send it another way</h3>
         <ul class="drawer__channels">
           <li>
             <a
-              class="btn btn-channel btn-channel--whatsapp btn-channel--primary"
+              class="btn btn-channel btn-channel--whatsapp"
               href={links.whatsapp}
               target="_blank"
               rel="noopener"
@@ -185,6 +192,38 @@ const links = channelLinks('');
   </template>
 </dialog>
 
+<!-- After the form in the drawer sent the list: a thank-you over the middle of the screen.
+     It shows the customer's text, so replay skips it. -->
+<dialog class="sent ph-no-capture" aria-labelledby="quote-sent-title" data-quote-sent>
+  <div class="sent__panel">
+    <div class="sent__head">
+      <span class="sent__icon">
+        <Icon name="check" size={28} />
+      </span>
+      <h2 class="sent__title" id="quote-sent-title">
+        Quote request sent
+      </h2>
+      <button class="drawer__close" type="button" data-quote-sent-close>
+        <Icon name="x" size={24} />
+        <span class="visually-hidden">Close</span>
+      </button>
+    </div>
+    <p>Thank you! We got your request and will reply soon, usually within one business day.</p>
+    <div class="sent__summary">
+      <p class="sent__summary-title">Your request</p>
+      <p class="sent__summary-text" data-quote-sent-summary></p>
+    </div>
+    <div class="sent__actions">
+      <a class="btn btn-primary" href="/shop/">
+        Browse balloons
+      </a>
+      <button class="btn btn-secondary" type="button" data-quote-sent-close>
+        Close
+      </button>
+    </div>
+  </div>
+</dialog>
+
 <script>
   import { initQuoteDrawer } from '../scripts/quote-drawer';
 
@@ -205,6 +244,90 @@ const links = channelLinks('');
     background: transparent;
     color: var(--color-ink);
     overflow: hidden;
+  }
+
+  /* ----- Thank-you after sending (centred by the browser, as a modal dialog) ----- */
+
+  .sent {
+    width: min(100% - 2 * var(--space-4), 34rem);
+    max-height: min(100% - 2 * var(--space-4), 44rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--color-cream);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-lg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The padding is on the panel: a click on the dialog element itself is a backdrop click */
+  .sent__panel {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  .sent::backdrop {
+    background: rgb(43 37 64 / 0.55);
+  }
+
+  .sent p {
+    margin: 0;
+  }
+
+  .sent__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .sent__icon {
+    display: inline-flex;
+    color: var(--color-success);
+  }
+
+  .sent__title {
+    flex: 1;
+    margin: 0;
+    font-size: var(--text-h3);
+    font-style: normal;
+  }
+
+  .sent__summary {
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+  }
+
+  .sent .sent__summary-title {
+    margin-bottom: var(--space-2);
+    font-weight: 800;
+  }
+
+  /* The message as it was sent, line by line */
+  .sent__summary-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .sent__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sent[open] {
+      animation: sent-in var(--duration-hover) var(--ease);
+    }
+
+    @keyframes sent-in {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+    }
   }
 
   .drawer::backdrop {
@@ -515,9 +638,12 @@ const links = channelLinks('');
 
   /* ----- Channels ----- */
 
+  /* The other ways to send, below the form */
   .drawer__send {
     display: grid;
     gap: var(--space-3);
+    padding-top: var(--space-5);
+    border-top: 2px solid var(--color-border);
   }
 
   .drawer__send-title {
@@ -541,5 +667,10 @@ const links = channelLinks('');
 
   .drawer__copy {
     justify-self: start;
+  }
+
+  .drawer__form {
+    display: grid;
+    gap: var(--space-3);
   }
 </style>

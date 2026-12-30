@@ -89,6 +89,11 @@ export function addToQuote(input: NewQuoteItem): boolean {
   return update((list) => addItem(list, input));
 }
 
+/** Empties the list (after the quote request was sent). */
+export function clearQuote(): void {
+  update(() => []);
+}
+
 export function removeFromQuote(key: string): void {
   update((list) => removeItem(list, key));
 }
