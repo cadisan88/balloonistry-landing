@@ -29,6 +29,11 @@ interface Props {
   location?: ChannelLocation;
   /** Event type already chosen in the quote form (for example on the Corporate page). */
   eventType?: EventType;
+  /**
+   * The quote list drawer: no message box (the drawer writes the message from the list into a
+   * hidden field, src/scripts/quote-drawer.ts) and no date row (the drawer has its own details).
+   */
+  quoteList?: boolean;
 }
 
 const {
@@ -38,6 +43,7 @@ const {
   message = '',
   location = 'contact_section',
   eventType: chosenType,
+  quoteList = false,
 } = Astro.props;
 const isQuote = type === 'event_quote';
 const isOrder = type === 'order';
@@ -47,11 +53,16 @@ const whatsapp = channelLinks(buildMessage(product)).whatsapp;
 const submitLabel = isQuote
   ? 'Request a quote'
   : type === 'order'
-    ? 'Send my order request'
+    ? 'Send my quote request'
     : 'Send message';
 ---
 
-<div class="contact-form" data-contact-form data-form-type={type} data-product={product?.id}>
+<div
+  class:list={['contact-form', { 'contact-form--quote-list': quoteList }]}
+  data-contact-form
+  data-form-type={type}
+  data-product={product?.id}
+>
   <form class="contact-form__form" novalidate data-form>
     <input type="hidden" name="type" value={type} />
     {product && <input type="hidden" name="product" value={product.id} />}
@@ -148,7 +159,7 @@ const submitLabel = isQuote
       </div>
     )}
 
-    {isOrder && (
+    {isOrder && !quoteList && (
       <div class="contact-form__row">
         <FormField id={id('orderDate')} label="Pickup or delivery date" optional>
           <input
@@ -174,16 +185,20 @@ const submitLabel = isQuote
       </div>
     )}
 
-    <FormField id={id('message')} label="Message">
-      <textarea
-        id={id('message')}
-        name="message"
-        rows="6"
-        maxlength={LIMITS.messageMax}
-        required
-        aria-describedby={describedBy('message')}
-      >{message}</textarea>
-    </FormField>
+    {quoteList ? (
+      <input type="hidden" name="message" value={message} data-quote-message />
+    ) : (
+      <FormField id={id('message')} label="Message">
+        <textarea
+          id={id('message')}
+          name="message"
+          rows="6"
+          maxlength={LIMITS.messageMax}
+          required
+          aria-describedby={describedBy('message')}
+        >{message}</textarea>
+      </FormField>
+    )}
 
     <div
       class="contact-form__turnstile"
@@ -228,6 +243,10 @@ const submitLabel = isQuote
     <Icon name="check" size={32} />
     <p>Thank you! We got your message and will reply soon, usually within one business day.</p>
     <p>For urgent requests, message us on WhatsApp.</p>
+    <div class="contact-form__summary">
+      <p class="contact-form__summary-title">Your request</p>
+      <p class="contact-form__summary-text" data-form-summary></p>
+    </div>
     <a
       class="btn btn-secondary"
       href={whatsapp}
@@ -291,6 +310,17 @@ const submitLabel = isQuote
     }
   }
 
+  /* In the quote list drawer: no card (the drawer is the panel) and one column (it is narrow) */
+  .contact-form--quote-list {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .contact-form--quote-list .contact-form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* Off screen, not display:none, so simple bots still fill it */
   .contact-form__trap {
     position: absolute;
@@ -337,6 +367,28 @@ const submitLabel = isQuote
 
   .contact-form__success[hidden] {
     display: none;
+  }
+
+  .contact-form__summary {
+    justify-self: stretch;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-cream);
+  }
+
+  .contact-form__summary p {
+    margin: 0;
+  }
+
+  .contact-form__summary-title {
+    margin-bottom: var(--space-2);
+    font-weight: 800;
+  }
+
+  /* The message as it was sent, line by line */
+  .contact-form__summary-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .contact-form__success > :global(.icon) {

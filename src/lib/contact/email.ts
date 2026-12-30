@@ -46,6 +46,20 @@ export function stripLineBreaks(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
+/**
+ * The message as HTML: one <br> per line break, and the spaces at the start of a line kept
+ * (the quote list indents its options). Outlook ignores `white-space: pre-wrap`.
+ */
+export function messageHtml(message: string): string {
+  return message
+    .split(/\r?\n/)
+    .map((line) => {
+      const indent = line.length - line.trimStart().length;
+      return '&nbsp;'.repeat(indent) + escapeHtml(line.trimStart());
+    })
+    .join('<br>\n');
+}
+
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -156,7 +170,7 @@ export function buildEmail(request: ContactRequest, options: EmailOptions): Emai
 <h1 style="font-size:20px;">${escapeHtml(title)}</h1>
 <table role="presentation" style="border-collapse:collapse;">${htmlRows}</table>
 <h2 style="font-size:16px;margin-top:24px;">Message</h2>
-<p style="white-space:pre-wrap;">${escapeHtml(request.message)}</p>
+<p>${messageHtml(request.message)}</p>
 <p style="color:#9b4269;">Reply to this email to answer the customer.</p>
 </body>
 </html>`;

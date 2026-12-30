@@ -2,6 +2,10 @@
  * Contact form behaviour (docs/SPEC.md section 8):
  * validation on blur and on submit, Turnstile, sending to /api/contact, success and error states.
  * The form never stores anything. Nothing here logs what people type.
+ *
+ * After a send, the fields are cleared and the success box shows the message that was sent.
+ * The root then gets CONTACT_SENT_EVENT (no form data in it). CONTACT_RESET_EVENT on the root
+ * brings the empty form back (the quote list drawer does this when it closes).
  */
 import {
   ORDER_FIELDS,
@@ -15,6 +19,9 @@ import {
   type FormType,
 } from '../lib/contact/rules';
 import { track } from '../lib/analytics';
+
+export const CONTACT_SENT_EVENT = 'contact:sent';
+export const CONTACT_RESET_EVENT = 'contact:reset';
 
 const API_URL = '/api/contact';
 const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -127,6 +134,8 @@ class ContactFormController {
     // The order date picker starts after the notice period (ORDER_NOTICE_DAYS)
     const orderDate = this.form.querySelector<HTMLInputElement>('[data-min-order]');
     if (orderDate) orderDate.min = earliestOrderDate();
+
+    this.root.addEventListener(CONTACT_RESET_EVENT, () => this.showForm());
 
     this.watchForTurnstile();
   }
@@ -277,7 +286,7 @@ class ContactFormController {
           product: this.product,
           time_to_submit_s: Math.round((Date.now() - (this.firstInputAt ?? this.startedAt)) / 1000),
         });
-        this.showSuccess();
+        this.showSuccess(this.value('message'));
         return;
       }
       if (response.status === 422) {
@@ -298,10 +307,25 @@ class ContactFormController {
     }
   }
 
-  private showSuccess(): void {
+  private showSuccess(sentMessage: string): void {
+    const summary = this.success.querySelector<HTMLElement>('[data-form-summary]');
+    if (summary) summary.textContent = sentMessage;
+    // Empty fields: nothing looks like it still has to be sent
+    this.form.reset();
+    for (const name of this.fields) this.showFieldError(name, null);
     this.form.hidden = true;
     this.success.hidden = false;
     this.success.focus();
+    this.root.dispatchEvent(new CustomEvent(CONTACT_SENT_EVENT, { bubbles: true }));
+  }
+
+  /** The empty form again, ready for a new request. */
+  private showForm(): void {
+    this.success.hidden = true;
+    this.errorBox.hidden = true;
+    this.setStatus('');
+    this.form.hidden = false;
+    this.resetTurnstile();
   }
 
   private showFailure(status: number | 'network'): void {

@@ -21,7 +21,8 @@ import {
   type QuoteItem,
 } from '../lib/quote';
 import { copyText } from './clipboard';
-import { changeQty, getItems, QUOTE_CHANGE_EVENT, removeFromQuote } from './quote';
+import { CONTACT_RESET_EVENT, CONTACT_SENT_EVENT } from './contact-form';
+import { changeQty, clearQuote, getItems, QUOTE_CHANGE_EVENT, removeFromQuote } from './quote';
 import { showToast } from './toast';
 
 const DETAILS_KEY = 'balloonistry.quote.details.v1';
@@ -68,6 +69,12 @@ export function initQuoteDrawer(): void {
   const deliveryInputs = [...dialog.querySelectorAll<HTMLInputElement>('[data-detail="delivery"]')];
   const sendLinks = [...dialog.querySelectorAll<HTMLAnchorElement>('a[data-quote-send]')];
   const copyButton = need<HTMLButtonElement>(dialog, '[data-drawer-copy]');
+  // The form in the drawer sends the same message (ContactForm with quoteList)
+  const formMessage = dialog.querySelector<HTMLInputElement>('[data-quote-message]');
+  const formRoot = formMessage?.closest<HTMLElement>('[data-contact-form]');
+  // The thank-you dialog after the form sent the list (QuoteDrawer.astro, next to the drawer)
+  const sentDialog = document.querySelector<HTMLDialogElement>('[data-quote-sent]');
+  const sentSummary = sentDialog?.querySelector<HTMLElement>('[data-quote-sent-summary]');
 
   const root = document.documentElement;
   let details = loadDetails();
@@ -104,6 +111,7 @@ export function initQuoteDrawer(): void {
     const items = getItems();
     const text = buildQuoteMessage(items, details);
     message.value = text;
+    if (formMessage) formMessage.value = text;
     const links = channelLinks(text);
     const total = estimatedTotal(items);
     for (const link of sendLinks) {
@@ -248,6 +256,38 @@ export function initQuoteDrawer(): void {
     saveDetails(details);
     updateMessage();
   });
+
+  // ----- Sent with the form -----
+
+  // The list and the details are cleared, the drawer closes with the form ready for a new
+  // request, and the thank-you dialog shows what was sent
+  formRoot?.addEventListener(CONTACT_SENT_EVENT, () => {
+    const sentText = message.value;
+    details = {};
+    saveDetails(details);
+    showDetails();
+    clearQuote();
+    formRoot.dispatchEvent(new CustomEvent(CONTACT_RESET_EVENT));
+    dialog.close();
+    if (!sentDialog || !sentSummary) return;
+    sentSummary.textContent = sentText;
+    root.classList.add('is-scroll-locked');
+    sentDialog.showModal();
+  });
+
+  if (sentDialog) {
+    for (const button of sentDialog.querySelectorAll('[data-quote-sent-close]')) {
+      button.addEventListener('click', () => sentDialog.close());
+    }
+    // A click on the backdrop closes it too
+    sentDialog.addEventListener('click', (event) => {
+      if (event.target === sentDialog) sentDialog.close();
+    });
+    sentDialog.addEventListener('close', () => {
+      root.classList.remove('is-scroll-locked');
+      document.querySelector<HTMLElement>('.site-header [data-quote-open]')?.focus();
+    });
+  }
 
   // ----- Copy list -----
 

@@ -107,6 +107,17 @@ describe('buildEmail', () => {
     expect(email.text).toContain('Pickup or delivery: Delivery');
   });
 
+  it('keeps the line breaks and the indent of the message in the HTML', () => {
+    const email = buildEmail(
+      contact({ message: 'Hi!\n\n1. Lollipop\n   Plush: <Teddy>' }),
+      options,
+    );
+    expect(email.html).toContain(
+      'Hi!<br>\n<br>\n1. Lollipop<br>\n&nbsp;&nbsp;&nbsp;Plush: &lt;Teddy&gt;',
+    );
+    expect(email.html).not.toContain('white-space:pre-wrap');
+  });
+
   it('escapes every user value in the HTML', () => {
     const email = buildEmail(
       contact({

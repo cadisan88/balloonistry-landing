@@ -8,6 +8,7 @@
  */
 import { buildMessage, buildProductMessage, syncMessage, whatsappLink } from '../lib/channels';
 import { FULFILLMENT, type Fulfillment } from '../lib/contact/rules';
+import { CONTACT_SENT_EVENT } from './contact-form';
 import { formatPrice } from '../lib/price';
 import { clampQty, type QuoteOption } from '../lib/quote';
 
@@ -22,7 +23,7 @@ function setup(root: HTMLElement): void {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-option-input]')];
   // The order form further down the page: its message follows the choice too
   const orderForm = document.querySelector<HTMLFormElement>(
-    '[data-contact-form][data-form-type="order"] form',
+    '[data-contact-form][data-form-type="order"][data-product] form',
   );
   const field = (name: string) => orderForm?.elements.namedItem(name);
   const messageBox = field('message');
@@ -84,6 +85,11 @@ function setup(root: HTMLElement): void {
   for (const control of [dateInput, fulfillmentSelect]) {
     if (control instanceof HTMLElement) control.addEventListener('change', update);
   }
+  // After a send the form is cleared back to the plain message: write the choice in again
+  orderForm?.closest('[data-contact-form]')?.addEventListener(CONTACT_SENT_EVENT, () => {
+    formMessage = buildMessage(product);
+    update();
+  });
 
   if (qtyInput) {
     qtyInput.addEventListener('input', update);
